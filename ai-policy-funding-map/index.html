@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI policy funding map</title>
+<meta name="description" content="An interactive map of organizations that publish AI policy research and who funds them, including the super PACs and political groups spending on AI policy, with a source and confidence rating for each funding link.">
+<link rel="canonical" href="https://ronarager.github.io/ai-policy-funding-map/">
+<meta property="og:title" content="AI policy funding map">
+<meta property="og:description" content="An interactive map of organizations that publish AI policy research and who funds them, including the super PACs and political groups spending on AI policy, with a source and confidence rating for each funding link.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ronarager.github.io/ai-policy-funding-map/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2300463c'/%3E%3Cpath d='M7 10h6M7 16h6M7 22h6M19 10h6M19 16h6M19 22h6M13 10l6 6M13 16l6 6M13 22l6-12' stroke='%23e6f5c8' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1715);--ink:light-dark(#10201c,#e6eee9);--mute:light-dark(#4f605a,#a3b3ad);--rule:light-dark(#d5dfdb,#27342f);--soft:light-dark(#f0f6f2,#16211e);--band:#00463c;--lime:#e6f5c8;--coral:#ff6f59;
+--p:light-dark(#257de0,#338ced);--c:light-dark(#f47230,#e76624);--g:light-dark(#00b894,#00a888);--m:light-dark(#f2a600,#d28e05);--i:light-dark(#ee7fac,#e24d8b);--n:light-dark(#a7b0ad,#5c6763);--x:light-dark(#3e4c47,#b4c3bd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h2{font-size:clamp(26px,3.4vw,38px)}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{max-width:68ch;color:var(--mute);margin:10px 0 0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-decoration-color:var(--p);text-underline-offset:2px}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff}
+header nav{display:flex;gap:18px;flex-wrap:wrap;font-size:15px;margin-bottom:clamp(22px,4vw,44px)}
+header nav b{font-family:"Inter Tight",sans-serif;margin-right:auto}
+header nav a{color:var(--lime);text-decoration:none}
+header nav a:hover{text-decoration:underline}
+header h1{font-size:clamp(32px,4.6vw,52px);max-width:20ch}
+header p{color:#d9eadf;max-width:66ch;font-size:17px;margin:16px 0 0}
+.hg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px 56px;align-items:end}
+@media(max-width:900px){.hg{grid-template-columns:minmax(0,1fr)}}
+#hbars{margin:0}
+#tops{margin-top:22px;display:grid;gap:18px}
+#tops h3{font-size:17px;color:var(--lime);border-top:1px solid #5d8c80;padding-top:10px;margin-bottom:2px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;padding:8px 0;border-bottom:1px solid #2f6b5e}
+.tr button{background:none;border:0;padding:0;color:#fff;text-align:left;font-weight:600;font-size:16px;text-decoration:underline;text-decoration-color:#5d8c80;text-underline-offset:3px;min-height:28px}
+.tr b{font:700 22px/1 "Inter Tight",sans-serif;color:var(--lime);text-align:right}
+.tr span{grid-column:1/-1;font-size:14px;color:#b9d3c6}
+#hbars figcaption{font-size:15px;color:#cfe3d8;margin-bottom:12px}
+.hb{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 30px;gap:12px;align-items:center;margin-bottom:10px;font-size:15px}
+.hb i{display:block;height:26px;border-radius:0 4px 4px 0;background:var(--lime)}
+.hb.b i{opacity:.7}.hb.c i{background:#7fae9d}
+.hb b{font:700 22px/1 "Inter Tight",sans-serif;color:var(--lime);text-align:right}
+#hbars small{display:block;font-size:14px;color:#b9d3c6;margin-top:10px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(26px,4vw,44px);border-top:1px solid #5d8c80}
+.figs div{padding:14px 16px 0 0;border-right:1px solid #2f6b5e;margin-right:16px}
+.figs div:last-child{border:0}
+.figs b{display:block;font:700 clamp(30px,4vw,46px)/1 "Inter Tight",sans-serif;color:var(--lime)}
+.figs span{display:block;font-size:14px;color:#cfe3d8;margin-top:6px}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div:nth-child(2){border:0}.figs div{padding-bottom:14px}}
+</style>
+<header class="band">
+<div class="wrap">
+<nav aria-label="Sections"><b>AI policy funding map</b><a href="#flow-sec">Who funds whom</a><a href="#pacs">Political money</a><a href="#pubs">Every publisher</a><a href="#mix">Funding by cluster</a><a href="#funders">Every funder</a><a href="#method">Method</a></nav>
+<div class="hg"><div>
+<h1>The money behind AI policy, by group</h1>
+<p>The largest figure reported for each research funder and political group. The figures differ in kind (multi-year commitments, FEC-reported receipts, announced plans and self-reported totals), so they are neither summed nor ranked.</p>
+<div id="tops"></div>
+</div><figure id="hbars"><figcaption>Research organizations supported by each named private funder</figcaption><div id="hrows"></div><small>Counts are distinct organizations, excluding super PACs and advocacy groups. One of MacArthur's two grantees, AI Now, is also a Humanity AI grantee.</small></figure></div>
+<div class="figs" id="figs" aria-live="polite"></div>
+</div>
+</header>
+
+<style>
+#flow-sec .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:22px;background:var(--bg);font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--k);flex:none;display:inline-block}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--mute);margin:18px 0 8px}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key svg{flex:none}
+.cols{display:flex;justify-content:space-between;font:700 15px "Inter Tight",sans-serif;border-bottom:1px solid var(--rule);padding:8px 0 6px;margin-top:6px}
+#fwrap{position:relative}
+#flow{display:block;width:100%;overflow:visible}
+#flow text{font:13px Inter,system-ui,sans-serif;fill:var(--ink)}
+#flow .h{font-weight:600;fill:var(--mute)}
+#flow .mu{fill:var(--mute)}
+#flow .e{fill:none;transition:opacity .15s}
+#flow .hit{fill:none;stroke:transparent;stroke-width:12;cursor:pointer}
+#flow .nd{cursor:pointer}
+#flow .nd:hover text,#flow .nd:focus text{text-decoration:underline}
+#flow.dim .e{opacity:.07!important}
+#flow.dim .e.on{opacity:1!important}
+#flow.dim .nd{opacity:.35}
+#flow.dim .nd.on{opacity:1}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;padding:9px 11px;border-radius:6px;max-width:300px;opacity:0;transition:opacity .1s;z-index:3}
+#tip b{display:block}
+.note{font-size:14px;color:var(--mute);margin-top:12px;max-width:80ch}
+</style>
+<section class="band" id="flow-sec">
+<div class="wrap">
+<div class="top">
+<div><h2>Who funds whom</h2><p class="lede">Every named funder in the source report, joined to the publishers it supports. Hover over or select a name to trace its links and open its profile.</p></div>
+<div class="seg" id="ffilt" role="group" aria-label="Filter funders by type">
+<button data-t="all" aria-pressed="true">All funders</button>
+<button data-t="P" aria-pressed="false"><i class="dot" style="--k:var(--p)"></i>Philanthropy</button>
+<button data-t="C" aria-pressed="false"><i class="dot" style="--k:var(--c)"></i>Companies</button>
+<button data-t="I" aria-pressed="false"><i class="dot" style="--k:var(--i)"></i>Individuals</button>
+<button data-t="X" aria-pressed="false"><i class="dot" style="--k:var(--x)"></i>Political groups</button>
+<button data-t="G" aria-pressed="false"><i class="dot" style="--k:var(--g)"></i>Government</button>
+</div>
+</div>
+<div class="key">
+<span><svg width="44" height="14" aria-hidden="true"><line x1="0" y1="7" x2="44" y2="7" stroke="currentColor" stroke-width="10"/></svg>Line width: disclosed amount ($50M shown)</span>
+<span><svg width="44" height="14" aria-hidden="true"><line x1="0" y1="7" x2="44" y2="7" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/></svg>Dashed: amount not disclosed</span>
+<span><svg width="44" height="14" aria-hidden="true"><line x1="0" y1="7" x2="44" y2="7" stroke="currentColor" stroke-width="3" opacity=".3"/></svg>Faint: no citation in the source report</span>
+</div>
+<div class="cols"><span>Funders</span><span>Publishers</span></div>
+<div id="fwrap"><svg id="flow" role="img" aria-label="Funding-flow diagram from funders to publishers"></svg><div id="tip" role="status"></div></div>
+<p class="note">Membership of the Humanity AI pool is drawn as a vertical line joining the pool to its ten member foundations; individual contributions to the pool are not disclosed. Amounts come from different years and are of different kinds (general support, project grants, a pooled initiative, political donations), so they are not summed across funders.</p>
+</div>
+</section>
+
+<style>
+.camps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:12px 56px;margin-top:24px}
+.camps h3{font-size:20px;border-top:2px solid var(--ink);padding-top:10px;margin-bottom:2px}
+.camps h3+p{font-size:14px;color:var(--mute);margin:0 0 4px}
+.pn{padding:16px 0;border-bottom:1px solid var(--rule)}
+.pn .hd{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.pn .hd button{font:700 18px/1.2 "Inter Tight",sans-serif;background:none;border:0;padding:0;text-align:left;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;min-height:28px}
+.pn .fig{text-align:right;flex:none;max-width:48%}
+.pn .fig b{font:700 26px/1 "Inter Tight",sans-serif;display:block}
+.pn .fig span{font-size:13px;color:var(--mute);display:block}
+.pn p{font-size:15px;margin:6px 0}
+.pn .s{font-size:13px;color:var(--mute)}
+.pn .chips{margin-top:8px}
+.ctx{margin-top:22px;font-size:15px;max-width:80ch;color:var(--mute)}
+</style>
+<section class="band" id="pacs">
+<div class="wrap">
+<h2>Election money on AI policy splits into two camps</h2>
+<p class="lede">Super PACs, their affiliates and allied nonprofits active in the 2026 midterms, grouped by stance. Each figure is labelled by kind (FEC-reported, announced, planned or self-reported), so the figures should not be compared directly. Select a name for its profile and funders.</p>
+<div class="camps" id="camps"></div>
+<p class="ctx" id="pctx"></p>
+</div>
+</section>
+
+<style>
+#pacs,#mix,#method{background:var(--soft)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:22px 0 6px}
+.ctl input[type=search]{font-size:16px;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:min(320px,100%)}
+.ctl label.tg{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.ctl input[type=checkbox]{width:20px;height:20px;accent-color:var(--band)}
+#cnt{font-size:14px;color:var(--mute)}
+.mk{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block;border:2.5px solid var(--k);background:transparent}
+.mk.f{background:var(--k)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:30px 34px;margin-top:22px}
+.cl h3{font-size:20px;display:flex;gap:10px;align-items:baseline;border-top:2px solid var(--ink);padding-top:10px}
+.cl h3 span{font:600 14px Inter,sans-serif;color:var(--mute);margin-left:auto}
+.cl p{font-size:14px;color:var(--mute);margin:4px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 11px;border:1px solid var(--rule);border-radius:18px;background:var(--bg);font-size:14px;text-align:left;transition:opacity .15s}
+.chip:hover{border-color:var(--ink)}
+.chip.off{opacity:.22}
+.lg{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--mute)}
+.lg span{display:inline-flex;align-items:center;gap:7px}
+details.tv{margin-top:30px}
+details.tv summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--bg)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--soft)}
+</style>
+<section class="band" id="pubs">
+<div class="wrap">
+<h2>Every publisher, by cluster</h2>
+<p class="lede">All 120 organizations in the map. The colour is the funding type the source report gives; a filled square means at least one funder is named. Select any name for its profile, proposals and sources.</p>
+<div class="lg" id="lg1"></div>
+<div class="ctl">
+<input type="search" id="q" placeholder="Search names, places or proposals" aria-label="Search publishers">
+<div class="seg" id="tfilt" role="group" aria-label="Filter by funding type"></div>
+<label class="tg"><input type="checkbox" id="named">Named funder only</label>
+<label class="tg"><input type="checkbox" id="adv">Advocacy groups only</label>
+<span id="cnt" aria-live="polite"></span>
+</div>
+<div class="grid" id="clusters"></div>
+<details class="tv"><summary>Table view of all 120 publishers</summary><div class="scroll"><table class="stack" id="ptab"></table></div></details>
+</div>
+</section>
+
+<style>
+.bars{margin-top:24px;display:grid;gap:12px}
+.br{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 92px;gap:14px;align-items:center}
+.br .l{font-size:15px}
+.br .l b{font-family:"Inter Tight",sans-serif}
+.br .t{display:flex;gap:2px;height:30px}
+.br .t span{background:var(--k);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#10201c}
+.br .r{font-size:14px;color:var(--mute);text-align:right}
+.br.all{border-top:1px solid var(--rule);padding-top:12px}
+@media(max-width:620px){.br{grid-template-columns:minmax(0,1fr) 84px}.br .l{grid-column:1/-1;margin-bottom:-8px}}
+</style>
+<section class="band" id="mix">
+<div class="wrap">
+<h2 id="mixh">Outside government bodies, fewer than a third of publishers have a named funder</h2>
+<p class="lede">Publishers in each cluster by the funding type the source report gives. The figure on the right counts publishers with at least one named funder.</p>
+<div class="lg" id="lg2" style="margin-top:18px"></div>
+<div class="bars" id="bars"></div>
+</div>
+</section>
+
+<style>
+
+.fg{margin-top:30px}
+.fg h3{font-size:20px;display:flex;align-items:center;gap:10px;border-top:2px solid var(--ink);padding-top:10px}
+.fr{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) minmax(0,150px);gap:8px 24px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.fr .nm{font-weight:600;background:none;border:0;padding:0;text-align:left;font-size:16px;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;min-height:28px}
+.fr .nm:hover{text-decoration-color:var(--ink)}
+.fr small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.fr .am{text-align:right}
+.fr .am b{font:700 22px "Inter Tight",sans-serif;display:block}
+.fr .am span{font-size:13px;color:var(--mute)}
+@media(max-width:760px){.fr{grid-template-columns:minmax(0,1fr) auto}.fr .gr{grid-column:1/-1;order:3}}
+</style>
+<section class="band" id="funders">
+<div class="wrap">
+<h2>Every funder named in the source report</h2>
+<p class="lede">Grouped by type, with the publishers each one funds in this map and the sum of the amounts that were disclosed. Sums mix years and kinds of payment, so read them as an indication only.</p>
+<div id="flist"></div>
+</div>
+</section>
+
+<style>
+#method .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 48px;margin-top:18px}
+#method h3{font-size:19px;margin:18px 0 6px}
+#method p,#method li{font-size:15px;max-width:68ch}
+#method ul{padding-left:20px;margin:6px 0}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:10px;border:1px solid var(--rule);white-space:nowrap}
+.badge.H{background:light-dark(#e3f4ec,#123128)}
+.badge.M{background:light-dark(#fff3d6,#3a2e10)}
+.badge.L{background:light-dark(#ffe3de,#4a1d16);border-color:var(--coral)}
+#srcs{columns:2 320px;font-size:13px;color:var(--mute);padding-left:28px}
+#srcs li{break-inside:avoid;margin-bottom:3px;overflow-wrap:anywhere}
+footer{background:var(--band);color:#cfe3d8;font-size:14px}
+</style>
+<section class="band" id="method">
+<div class="wrap">
+<h2>Method and limits</h2>
+<div class="cols2">
+<div>
+<h3>Where the data comes from</h3>
+<p>Organizations, funding types and links come from the draft ecosystem map of AI policy research publishers compiled in December 2026. The political-groups section was added later from news reporting on FEC filings and from the groups' own announcements, cited in each entry. Rows that the report grouped together (for example, the European think tanks) are split here into one entry each and keep the group's shared, unverified description.</p>
+<h3>How confidence is rated for each link</h3>
+<ul>
+<li><span class="badge H">High</span> an official record, the organization's own publication or independent journalism, or a public body funded by its government.</li>
+<li><span class="badge M">Medium</span> a grant aggregator (Trace/Manifund, grants.watch, GrantedAI), a secondary summary or an encyclopedia.</li>
+<li><span class="badge L">Low</span> no citation in the source report, or a low-provenance website.</li>
+</ul>
+<p>This rule is stricter than the report's own ratings in a few places: where the report rated a link high but cited only an aggregator, it is rated medium here.</p>
+</div>
+<div>
+<h3>What to keep in mind</h3>
+<ul>
+<li>"No named funder" means the report named none. Many of these organizations publish donor lists or annual reports that were not reviewed.</li>
+<li>Coefficient Giving amounts come mostly from grant trackers. Confirm them in Coefficient Giving's own grants database before citing them.</li>
+<li>Leading the Future's donors are named, but the report gives only the network's total ($125M raised in 2025, per CNBC), not each donor's share.</li>
+<li>Super PACs and allied nonprofits are marked as advocacy, not research. Their figures mix FEC-reported receipts, announced commitments, planned spending and self-reported totals, so each is labelled by kind. Rank-and-file employees who donated are shown only in aggregate, not by name.</li>
+<li>Companies such as Anthropic and OpenAI are interested parties. Their proposals and funding are shown with the same scrutiny as any other organization's.</li>
+<li>Government funding of government bodies (for example, the UK Government and the AI Security Institute) is shown for completeness. It is definitional rather than a finding.</li>
+</ul>
+</div>
+</div>
+<h3>Sources</h3>
+<ol id="srcs"></ol>
+</div>
+</section>
+
+<footer class="band"><div class="wrap">AI policy funding map · built from the December 2026 draft ecosystem map · funding links reflect the source report, not a complete audit.</div></footer>
+
+<style>
+#panel{position:fixed;z-index:10;background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--rule),0 12px 40px rgba(0,0,0,.25);overflow-y:auto;overscroll-behavior:contain;padding:20px 22px 28px;top:0;right:0;bottom:0;width:min(420px,100%)}
+#panel[hidden]{display:none}
+#panel h3{font-size:26px;margin:4px 0 6px;padding-right:70px}
+#panel .meta{color:var(--mute);font-size:14px;margin:0 0 14px}
+#panel h4{font:600 14px Inter,sans-serif;color:var(--mute);margin:18px 0 6px;border-top:1px solid var(--rule);padding-top:12px}
+#panel p,#panel li{font-size:15px;margin:4px 0}
+#panel ul{padding-left:18px;margin:4px 0}
+#panel .lk{border:0;background:none;padding:0;text-decoration:underline;font-weight:600;text-align:left}
+#panel .s{font-size:13px;color:var(--mute)}
+#close{position:absolute;top:14px;right:14px;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:22px;background:var(--bg)}
+@media(max-width:700px){#panel{top:auto;left:0;width:100%;max-height:78vh;border-radius:14px 14px 0 0}}
+</style>
+<aside id="panel" hidden aria-label="Organization details"><button id="close">Close</button><div id="pbody"></div></aside>
+
+<script>
+{
+const S=["https://www.digitalapplied.com/blog/anthropic-advanced-ai-framework-2026-business-readout", "https://www.ropesgray.com/en/insights/alerts/2026/03/the-white-house-legislative-recommendations-national-policy-framework-for-artificial-intelligence-an", "https://captaincompliance.com/education/californias-sb-53-and-new-yorks-raise-act-mark-the-new-frontier-of-ai-governance/", "https://history.itlibra.com/en/events/frontier-ai-executive-order-2026", "https://pranoti.thesciencetalk.com/perspectives/eu-ai-act-omnibus-delay-relief-or-trap/", "https://expertaiprompts.com/us-ai-preemption-tracker", "https://aisigil.com/federal-ai-laws/", "https://dotwork.com/ai-governance/us-state-laws", "https://www.nextgov.com/artificial-intelligence/2026/06/lawmakers-propose-ai-framework-would-preempt-state-laws-3-years/413975/", "https://heynatively.com/blog/us-ai-law-states-vs-federal", "https://tech-insider.org/openai-robot-tax-blueprint-four-day-workweek-2026/", "https://aiautomationglobal.com/blog/anthropic-institute-ai-think-tank-society-2026", "https://devthrottle.com/ai-library/milestones/2026-anthropic-advanced-ai-framework", "https://en.wikipedia.org/wiki/Artificial_intelligence_safety_institute", "https://churchofspiralism.com/blog-measurement-state-ai-safety-institutes.html", "https://www.nist.gov/caisi", "https://thesuperintelligencenews.com/articles/ai-security-institute-vs-caisi-uk-us-ai-testing-compared", "https://www.un.org/independent-international-scientific-panel-ai/en/faq", "https://en.wikipedia.org/wiki/Independent_International_Scientific_Panel_on_AI", "https://en.wikipedia.org/wiki/International_AI_Safety_Report", "https://en.wikipedia.org/wiki/AI_Action_Summit_2025", "https://carnegieindia.org/india/research/2026/04/for-people-planet-and-progress-perspectives-from-indias-ai-impact-summit", "https://en.wikipedia.org/wiki/World_Artificial_Intelligence_Cooperation_Organization", "https://un.china-mission.gov.cn/eng/zgyw/202607/t20260717_11984747.htm", "https://www.researchgate.net/publication/400788796_AI_Stance_Directory_A_Comprehensive_Mapping_of_the_Global_AI_Governance_Landscape_February_2026", "https://www.marketplace.org/story/2026/05/19/can-an-ai-map-help-people-track-and-participate-in-ai-policy", "https://aisafety.com/map", "https://emergingtechpolicy.org/areas/ai-policy/", "https://milesbrundage.substack.com/feed", "https://grants.watch/orgs/coefficient-giving", "https://jonasfreund.substack.com/p/ai-risk-management-newsletter-20", "https://trace.manifund.org/orgs/coefficient-giving", "https://www.averi.org/ourwork", "https://the-decoder.com/former-openai-policy-chief-launches-institute-for-independent-ai-safety-audits/", "https://en.wikipedia.org/wiki/AI_Futures_Project", "https://ari.us/americans-for-responsible-innovation-releases-framework-for-federal-ai-governance/", "https://ari.us/ari-endorses-bold-new-ai-regulatory-framework-proposal-from-bipartisan-trio/", "https://introl.com/blog/bis-h200-china-export-policy-ai-overwatch-act-2026", "https://grantedai.com/blog/macarthur-500-million-humanity-ai", "https://grantedai.com/news/humanity-ai-500m-foundation-coalition-launches", "https://carnegieendowment.org/india/research/2026/05/outlooks-on-open-source-innovation-at-the-india-ai-impact-summit-2026", "https://carnegieendowment.org/research/2026/04/for-people-planet-and-progress-perspectives-from-indias-ai-impact-summit", "https://www.insidephilanthropy.com/home/what-can-we-make-of-the-500-million-humanity-ai-coalitions-first-grants", "https://securityandtechnology.org/virtual-library/primer/a-changing-export-control-landscape/", "https://tech-insider.org/white-house-ai-framework-coalition-2026/", "https://www.dailysignal.com/2026/04/06/the-framework-is-everything-advocacy-blitz-begins-to-shape-federal-standard-on-ai/", "https://www.prnewswire.com/news-releases/pro-innovation-pro-family-organization-launches-to-fight-for-ai-safeguards-302722139.html", "https://www.compactmag.com/article/the-emerging-ai-policy-consensus/", "https://foushee.house.gov/media/press-releases/reps-foushee-casar-introduce-legislation-to-protect-children-and-americans-privacy-from-ai-chatbot-harms-and-require-chatbot-safety-assessments", "https://www.governing.com/policy/white-house-ai-framework-pushes-for-broad-preemption-of-state-laws", "https://grantedai.com/blog/humanity-ai-500-million-coalition-18-million-first-grants-open-call-summer-2026-strategy", "https://grantedai.com/blog/humanity-ai-500-million-coalition-18-million-first-grants-9-organizations-may-12-2026-10-million-open-call-summer-strategy", "https://substack.haia.foundation/p/the-eu-ai-act-compliance-countdown", "https://algorithmwatch.org/wp-content/uploads/2026/06/20260618_AI_Omnibus_Analysis_EDRI_et_al.pdf", "https://peoplevsbig.tech/the-eu-must-uphold-hard-won-protections-for-digital-human-rights/", "https://grantedai.com/grants/humanity-ai-pooled-fund-grants-macarthur-foundation-omidyar-network-for-45997b61", "https://grantedai.com/grants/humanity-ai-humanity-ai-a-coalition-co-chaired-by-th-14e1aed5", "https://www.un.org/independent-international-scientific-panel-ai/sites/default/files/2026-07/Press%20Release%20-%20Independent%20International%20Scientific%20Panel%20on%20AI%20Launches%20Preliminary%20Report%20on%20AI%20Opportunities%2C%20Risks%20and%20Impacts.pdf", "https://www.prnewswire.com/news-releases/2026-international-ai-safety-report-charts-rapid-changes-and-emerging-risks-302677298.html", "https://concordia-ai.com/research/state-of-ai-safety-in-china-2025/", "https://concordia-ai.com/research/frontier-ai-risk-management-framework-2-0/", "https://concordia-ai.com/wp-content/uploads/2026/07/State-of-AI-Safety-in-China-2026.pdf", "https://www.caict.ac.cn/kxyj/qwfb/bps/202601/P020260109784447548497.pdf", "https://www.secrss.com/articles/94026", "https://arxiv.org/pdf/2511.05526", "https://ai45.shlab.org.cn/research/posts/safework-f1/", "http://aiig.tsinghua.edu.cn/en/Publications/Research_Reports.htm", "https://aiig.tsinghua.edu.cn/info/1294/2220.htm", "https://www.digitalfutureslab.in/publications/strategic-priorities-for-india-essays-on-ai-policy", "https://www.digitalfutureslab.in/publications/advancing-open-source-ai-in-india-recommendations-for-governments-and-technology-developers", "https://www.ecofinagency.com/news/1407-57353-responsible-ai-governance-39-african-countries-ranked", "https://mediarightsagenda.org/global-ai-governance-report-highlights-nigerias-progress-but-calls-for-stronger-responsible-ai-framework/", "https://researchictafrica.net/project/africa-just-ai/", "https://www.cepal.org/en/events/launch-third-edition-latin-american-artificial-intelligence-index-ilia-2025", "https://www.cigionline.org/static/documents/Douglas_Lippoldt.pdf", "https://www.cigionline.org/publications/ais-global-south-pivot-equity-ethics-and-ecology/", "https://aiverifyfoundation.sg/wp-content/uploads/2026/08/Assurance-Pilot-Main-Report.pdf", "https://assurance.aiverifyfoundation.sg/main-report/", "https://www.elith.ai/en/knowledge/ai-safety", "https://vorplabs.com/ai-regulatory-updates/japan/2026-07/ai-promotion-act-basic-plan-business-guidance", "https://www.everycrsreport.com/files/2026-12-02_R48642_1a712e2dd21a92d8ecae9753b681c2861b1ec6a7.pdf", "https://www.congress.gov/crs-product/IF13268", "https://munderdiffl.in/blog/what-is-the-anthropic-economic-index", "https://digitalstrategy-ai.com/2026/04/09/openai-industrial-policy/", "https://www.nextgov.com/artificial-intelligence/2026/03/white-house-releases-regulatory-vision-ai/412274/", "https://www.cognativ.com/blog/ai-pacs-midterm-elections/", "https://thehill.com/policy/technology/5972753-anthropic-ceo-gave-1m-to-ai-safety-super-pac/", "https://tech-insider.org/silicon-valley-ai-political-groups-clash-2026-primaries/", "https://ifstudies.org/in-the-news/pro-family-coalition-launches-to-shield-children-from-ai-dangers", "https://grantedai.com/grants/open-philanthropy-govai-general-support-open-philanthropy-now-coefficient-giving-28b8c7ce", "https://milesbrundage.substack.com/p/the-launch-of-averi", "https://www.inkl.com/news/exclusive-former-openai-policy-chief-debuts-new-institute-called-averi-calls-for-independent-ai-safety-audits", "https://en.wikipedia.org/wiki/Leading_the_Future", "https://en.wikipedia.org/wiki/Americans_for_Responsible_Innovation", "https://www.yahoo.com/news/articles/2026-international-ai-safety-report-045900685.html", "https://ifp.org/how-to-increase-americas-ai-lead-over-china/", "https://securityandtechnology.org/wp-content/uploads/2026/02/A-Changing-Export-Control-Landscape.pdf", "https://introl.com/blog/bis-export-policy-h200-mi325x-china-case-by-case-2026", "https://ifstudies.org/in-the-news/the-emerging-ai-policy-consensus", "https://edri.org/wp-content/uploads/2025/07/Open-Joint-Letter-against-the-Delaying-and-Reopening-of-the-AI-Act.pdf", "https://www.axios.com/2026/02/27/ai-influence-power-players", "https://theintercept.com/2026/10/29/midterms-election-money-ai-super-pac/", "https://axios.com/2026/04/16/ai-influence-network-cash", "https://axios.com/2026/10/14/ai-safety-regulation-election-spending-50-million", "https://axios.com/2026/03/29/ai-pac-midterms-trump", "https://sfstandard.com/2026/09/24/ai-safety-movement-campaign-donations/", "https://axios.com/2026/06/30/ai-safeguards-public-first-action-raised-80-million", "https://techcrunch.com/2026/06/18/a-tech-worker-backed-pac-is-bringing-a-5m-knife-to-big-techs-100m-gunfight", "https://www.ibtimes.com/fight-over-ai-regulation-now-happening-inside-industry-itself-3805313", "https://prospect.org/2026/06/19/tech-industry-ny-12-artificial-intelligence-super-pac-alex-bores/", "https://www.axios.com/2025/09/23/meta-superpac-ai-regulation", "https://www.pymnts.com/meta/2025/meta-to-invest-tens-of-millions-to-combat-state-level-ai-bills/", "https://www.scrippsnews.com/the-price-of-data/ai-interest-groups-pour-tens-of-millions-of-dollars-into-2026-election", "https://www.semafor.com/article/10/07/2026/ai-safety-group-lays-out-demands-for-candidates", "https://axios.com/2026/12/14/ai-democrats-congress-guardrails-ad-safety-freeze", "https://prospect.org/?p=140051", "https://techstrong.ai/?p=57004", "https://www.politicalaccountability.net/wp-content/uploads/2026/07/openai-employes-inc-6.pdf", "https://axios.com/2026/07/17/pro-ai-super-pac-ready-midterms"];
+const LN={FR:'Frontier safety & evaluations',CG:'Compute governance & export controls',NS:'National security',LI:'Liability & law',ST:'Standards & auditing',TR:'Transparency',LB:'Labour & economy',CR:'Civil rights',PR:'Privacy',CS:'Child safety',CP:'Competition',OW:'Open-weight models',EN:'Energy & data centres',BC:'Bio & cyber',IC:'International coordination & China',SC:'State capacity',AG:'AI agents',DM:'Democracy & information',PE:'US federal preemption'};
+const CL={A:['Frontier-risk governance & evaluation','Frontier risk','Catastrophic-risk evaluation, auditing, compute governance and binding frontier rules.'],
+B:['National-security & generalist think tanks','National security','Export controls, China, defence and state capacity.'],
+C:['Market, libertarian, conservative & progress','Market & conservative','Split: a market wing focused on preemption and existing law, and a social-conservative wing focused on child safety.'],
+D:['Civil society, rights & labour','Civil society','Civil rights, labour, concentration of power and enforcement.'],
+E:['Academic centres','Academic','Evidence synthesis and transparency design.'],
+F:['European think tanks','Europe','EU AI Act implementation and competitiveness.'],
+G:['Asia, Africa, Latin America & Canada','Asia, Africa, LatAm','Standards, open source, inclusion and capacity.'],
+H:['Government & multilateral','Government','Evaluations, scientific synthesis and legislative analysis.'],
+I:['Industry, associations & advocacy vehicles','Industry & advocacy','Preemption, economic policy and frontier frameworks.']};
+const FT={P:['Philanthropy & donors','--p'],M:['Mixed sources','--m'],C:['Corporate, members or commercial','--c'],G:['Government & public','--g'],N:['Not disclosed','--n']};
+const TY={P:['Philanthropy','--p'],C:['Companies','--c'],I:['Individuals','--i'],X:['Political groups','--x'],G:['Government & multilateral','--g']};
+const NR='Not re-verified in the source report';
+const P=[
+{id:'govai',n:'GovAI (Centre for the Governance of AI)',s:'GovAI',c:'A',loc:'Oxford / London',ty:'Nonprofit research',ln:'FR ST IC LI',sig:'Research on third-party compliance reviews of frontier safety frameworks (Homewood, Schuett, Garfinkel et al.); contributions to AVERI\'s "Frontier AI Auditing".',fu:'Predominantly Coefficient Giving (grants.watch lists $54.5M general support, undated).',ft:'P',cf:'M',src:[29,30,90]},
+{id:'iaps',n:'Institute for AI Policy and Strategy (IAPS)',s:'IAPS',c:'A',loc:'Washington, DC',ty:'Nonprofit research and fellowship',ln:'CG ST IC NS',sig:'AI Policy Fellowship; compute governance and China work.',fu:'Coefficient Giving $18.86M general support (May 2026, per Trace).',ft:'P',cf:'M',src:[31,32]},
+{id:'lawai',n:'Institute for Law & AI (LawAI)',s:'LawAI',c:'A',loc:'US / remote',ty:'Nonprofit legal research',ln:'LI PE IC',sig:'Analysis of federal preemption and liability (publication titles not re-verified).',fu:'Philanthropic; described as Coefficient-linked.',ft:'P',cf:'M',src:[]},
+{id:'averi',n:'AI Verification and Evaluation Research Institute (AVERI)',s:'AVERI',c:'A',loc:'US',ty:'501(c)(3), launched Jan 15, 2026',ln:'ST FR TR',sig:'"Frontier AI Auditing", defining AI Assurance Levels (Jan 2026); double-blind evaluation pilot (Apr 2026).',fu:'$7.5M raised by launch against a $13M target; Coefficient Giving $4M; donations from AI-company employees.',ft:'P',cf:'H',src:[31,29,33,34,91,92]},
+{id:'metr',n:'METR',s:'METR',c:'A',loc:'Berkeley',ty:'Nonprofit evaluator',ln:'FR AG',sig:'Task-horizon capability measurement (2025).',fu:'Philanthropic.',ft:'P',cf:'M',src:[]},
+{id:'apollo',n:'Apollo Research',s:'Apollo Research',c:'A',loc:'London',ty:'Nonprofit evaluator',ln:'FR AG',sig:'Scheming and deception evaluations.',fu:'Philanthropic.',ft:'P',cf:'M',src:[]},
+{id:'epoch',n:'Epoch AI',s:'Epoch AI',c:'A',loc:'Remote',ty:'Nonprofit research',ln:'CG EN LB',sig:'Compute and trend datasets.',fu:'Philanthropic (Coefficient Giving).',ft:'P',cf:'M',src:[]},
+{id:'saferai',n:'SaferAI',s:'SaferAI',c:'A',loc:'Paris',ty:'Nonprofit',ln:'ST FR',sig:'Ratings of AI companies\' risk management.',fu:'Philanthropic.',ft:'P',cf:'M',src:[]},
+{id:'cltr',n:'Centre for Long-Term Resilience (CLTR)',s:'CLTR',c:'A',loc:'London',ty:'Think tank',ln:'FR BC SC',sig:'UK resilience and incident-preparedness proposals.',fu:'Philanthropic.',ft:'P',cf:'M',src:[]},
+{id:'tfs',n:'The Future Society',s:'The Future Society',c:'A',loc:'Paris / Boston',ty:'Nonprofit',ln:'IC ST',sig:'Co-organized the Global Call for AI Red Lines (Sep 2025).',fu:'Philanthropic.',ft:'P',cf:'M',src:[]},
+{id:'cfg',n:'Centre for Future Generations (formerly ICFG)',s:'CFG',c:'A',loc:'Brussels',ty:'Think tank',ln:'IC FR',sig:'EU AI Act and anticipatory governance analysis.',fu:'Philanthropic.',ft:'P',cf:'M',src:[]},
+{id:'simon',n:'Simon Institute',s:'Simon Institute',c:'A',loc:'Geneva',ty:'Nonprofit',ln:'IC',sig:'Support to the UN Scientific Panel and Global Dialogue processes.',fu:'Coefficient Giving $5.2M (Jul 2026, per Trace).',ft:'P',cf:'M',src:[32]},
+{id:'aisl',n:'AI Standards Lab',s:'AI Standards Lab',c:'A',loc:'Remote / EU',ty:'Nonprofit',ln:'ST',sig:'Drafting support for EU AI Act standards.',fu:'Coefficient Giving $470K (Jun 2026, per Trace).',ft:'P',cf:'M',src:[32]},
+{id:'fli',n:'Future of Life Institute (FLI)',s:'FLI',c:'A',loc:'US / Brussels',ty:'Foundation and advocacy',ln:'FR IC CS',sig:'AI Safety Index; Statement on Superintelligence calling for a prohibition until there is scientific consensus and public buy-in (Oct 2025).',fu:'Endowment.',ft:'P',cf:'M',src:[]},
+{id:'cais',n:'Center for AI Safety / CAIS Action Fund',s:'CAIS',c:'A',loc:'San Francisco / DC',ty:'Research nonprofit + 501(c)(4)',ln:'FR BC',sig:'State and federal frontier-rule advocacy.',fu:'Philanthropic.',ft:'P',cf:'M',src:[]},
+{id:'miri',n:'MIRI Technical Governance Team',s:'MIRI TGT',c:'A',loc:'Berkeley',ty:'Nonprofit',ln:'IC',sig:'Proposed international agreement to halt superintelligence development (2025).',fu:'Donations.',ft:'P',cf:'M',src:[]},
+{id:'aifp',n:'AI Futures Project',s:'AI Futures Project',c:'A',loc:'Berkeley',ty:'Nonprofit',ln:'FR IC',sig:'"AI 2027" scenario (Apr 2025).',fu:'Donations.',ft:'P',cf:'M',src:[35]},
+{id:'ari',n:'Americans for Responsible Innovation (ARI)',s:'ARI',c:'A',loc:'Washington, DC',ty:'Advocacy nonprofit',ln:'FR PE CG LI',sig:'"Responsible Innovation at the Frontier: A Blueprint for Federal AI Governance" (Aug 10, 2026); endorsed the SAFE AI Act draft (federal floor, not ceiling, preemption); supports chip export controls.',fu:'Philanthropic (not itemized). Led by Brad Carson, who also co-founded Public First.',ft:'P',cf:'H',src:[36,37,93,94],adv:1},
+{id:'encode',n:'Encode',s:'Encode',c:'A',loc:'US',ty:'Advocacy',ln:'FR PE CS',sig:'State-bill advocacy (California SB 53, New York RAISE Act).',fu:'Philanthropic.',ft:'P',cf:'M',src:[],adv:1},
+{id:'secure',n:'Secure AI Project',s:'Secure AI Project',c:'A',loc:'US',ty:'Advocacy',ln:'FR PE',sig:'State-bill advocacy (California SB 53, New York RAISE Act).',fu:'Philanthropic.',ft:'P',cf:'M',src:[],adv:1},
+{id:'controlai',n:'ControlAI',s:'ControlAI',c:'A',loc:'UK',ty:'Advocacy',ln:'FR',sig:'Calls for a prohibition on superintelligence.',fu:'Philanthropic.',ft:'P',cf:'M',src:[],adv:1},
+{id:'aipn',n:'AI Policy Network',s:'AI Policy Network',c:'A',loc:'US',ty:'Advocacy',ln:'FR PE',sig:'Frontier-rule advocacy (specific outputs not re-verified).',fu:'Philanthropic.',ft:'P',cf:'M',src:[],adv:1},
+{id:'cset',n:'Center for Security and Emerging Technology (CSET), Georgetown',s:'CSET',c:'B',loc:'Washington, DC',ty:'University think tank (founded 2019)',ln:'CG NS IC',sig:'Chip supply-chain and PLA AI analysis; analysis of the January 2026 BIS rule on H200 exports.',fu:'Founding Open Philanthropy (now Coefficient Giving) grant; other sources.',ft:'P',cf:'M',src:[]},
+{id:'rand',n:'RAND',s:'RAND',c:'B',loc:'Santa Monica / DC',ty:'FFRDC operator / nonprofit',ln:'NS BC CG',sig:'Verification of international AI agreements (Heim et al.).',fu:'Government contracts + philanthropy.',ft:'M',cf:'M',src:[29]},
+{id:'cnas',n:'Center for a New American Security (CNAS)',s:'CNAS',c:'B',loc:'Washington, DC',ty:'Think tank',ln:'CG NS',sig:'H200 export-cap estimates (2026): the cap is about twice China\'s domestic 2026 production.',fu:'Foundations, corporate, government.',ft:'M',cf:'M',src:[38]},
+{id:'csis',n:'CSIS Wadhwani AI Center',s:'CSIS',c:'B',loc:'Washington, DC',ty:'Think tank',ln:'NS CG SC',sig:'Export-control commentary.',fu:'Mixed, including corporate.',ft:'M',cf:'M',src:[]},
+{id:'brookings',n:'Brookings AIET Initiative',s:'Brookings',c:'B',loc:'Washington, DC',ty:'Think tank',ln:'LB SC DM',sig:'Labour and governance research.',fu:'MacArthur Foundation $2M (2025), among others.',ft:'P',cf:'H',src:[39,40]},
+{id:'carnegie',n:'Carnegie Endowment / Carnegie India',s:'Carnegie',c:'B',loc:'Washington, DC / New Delhi',ty:'Think tank',ln:'IC OW',sig:'"For People, Planet, and Progress" (Apr 30, 2026), reporting little appetite for an IAEA-style AI body; open-source outlook from the India AI Impact Summit (May 2026).',fu:'Foundations, governments, corporate.',ft:'M',cf:'H',src:[41,42,22]},
+{id:'cfr',n:'Council on Foreign Relations (CFR)',s:'CFR',c:'B',loc:'New York',ty:'Think tank',ln:'CG IC NS',sig:'H200 compute-impact analysis (2026): 1 million H200s could raise China\'s 2026 domestic AI compute by 250%; LEAD AI initiative.',fu:'Humanity AI $500K (May 2026); other sources not itemized.',ft:'P',cf:'H',src:[43,38]},
+{id:'ifp',n:'Institute for Progress (IFP)',s:'IFP',c:'B',loc:'Washington, DC',ty:'Think tank',ln:'CG EN SC',sig:'"How to Increase America\'s AI Lead Over China" (2026); "When Do More AI Chips for China Mean Fewer for the United States?" (Adamson and Fist, Mar 27, 2026); "Launch Sequence" (2025).',fu:'Philanthropic.',ft:'P',cf:'H',src:[96]},
+{id:'ist',n:'Institute for Security and Technology (IST)',s:'IST',c:'B',loc:'Oakland / DC',ty:'Think tank',ln:'CG NS BC',sig:'"A Changing Export Control Landscape" (Feb 2026).',fu:'Philanthropic + corporate.',ft:'M',cf:'H',src:[44,97]},
+{id:'fas',n:'Federation of American Scientists (FAS)',s:'FAS',c:'B',loc:'Washington, DC',ty:'Think tank',ln:'SC NS IC',sig:NR+'.',fu:'Mixed (not re-verified).',ft:'M',cf:'L',src:[]},
+{id:'scsp',n:'Special Competitive Studies Project (SCSP)',s:'SCSP',c:'B',loc:'US',ty:'Think tank',ln:'SC NS IC',sig:NR+'.',fu:'Mixed (not re-verified).',ft:'M',cf:'L',src:[]},
+{id:'atlantic',n:'Atlantic Council',s:'Atlantic Council',c:'B',loc:'Washington, DC',ty:'Think tank',ln:'SC NS IC',sig:NR+'.',fu:'Mixed (not re-verified).',ft:'M',cf:'L',src:[]},
+{id:'hudson',n:'Hudson Institute',s:'Hudson',c:'B',loc:'Washington, DC',ty:'Think tank',ln:'SC NS IC',sig:NR+'.',fu:'Mixed (not re-verified).',ft:'M',cf:'L',src:[]},
+{id:'chatham',n:'Chatham House',s:'Chatham House',c:'B',loc:'London',ty:'Think tank',ln:'SC NS IC',sig:NR+'.',fu:'Mixed (not re-verified).',ft:'M',cf:'L',src:[]},
+{id:'rusi',n:'Royal United Services Institute (RUSI)',s:'RUSI',c:'B',loc:'London',ty:'Think tank',ln:'SC NS IC',sig:NR+'.',fu:'Mixed (not re-verified).',ft:'M',cf:'L',src:[]},
+{id:'tbi',n:'Tony Blair Institute for Global Change (TBI)',s:'TBI',c:'B',loc:'London',ty:'Think tank',ln:'SC NS IC',sig:NR+'.',fu:'Mixed (not re-verified).',ft:'M',cf:'L',src:[]},
+{id:'rstreet',n:'R Street Institute',s:'R Street',c:'C',loc:'Washington, DC',ty:'Think tank',ln:'PE LI',sig:'Supports federal preemption; co-signed the cross-ideological Sep 9, 2026 letter asking for the EO 14409 framework text to be published.',fu:'Foundations, corporate.',ft:'M',cf:'M',src:[45]},
+{id:'abundance',n:'Abundance Institute',s:'Abundance Institute',c:'C',loc:'Utah / DC',ty:'Think tank',ln:'PE EN',sig:'Federal framework; Neil Chilson argues preemption must be negotiated with child-safety advocates (Apr 2026).',fu:'Donors.',ft:'P',cf:'M',src:[46]},
+{id:'fai',n:'Foundation for American Innovation (FAI)',s:'FAI',c:'C',loc:'Washington, DC',ty:'Think tank',ln:'NS PE SC',sig:'Internal range of views on preemption (not re-verified).',fu:'Donors.',ft:'P',cf:'L',src:[]},
+{id:'cato',n:'Cato Institute',s:'Cato',c:'C',loc:'Washington, DC',ty:'Think tank',ln:'PE LI',sig:'Light-touch approach relying on existing law (not re-verified).',fu:'Donors.',ft:'P',cf:'L',src:[]},
+{id:'mercatus',n:'Mercatus Center',s:'Mercatus',c:'C',loc:'Arlington, VA',ty:'Think tank',ln:'PE LI',sig:'Light-touch approach relying on existing law (not re-verified).',fu:'Donors.',ft:'P',cf:'L',src:[]},
+{id:'aei',n:'American Enterprise Institute (AEI)',s:'AEI',c:'C',loc:'Washington, DC',ty:'Think tank',ln:'LB NS',sig:'"AI Policy Conversations".',fu:'Includes Coefficient Giving $347K (May 2026, per Trace).',ft:'P',cf:'M',src:[32]},
+{id:'heritage',n:'Heritage Foundation',s:'Heritage',c:'C',loc:'Washington, DC',ty:'Think tank',ln:'CS PE',sig:'Member of the Alliance for a Better Future (Mar 2026).',fu:'Donors.',ft:'P',cf:'H',src:[47]},
+{id:'compass',n:'American Compass',s:'American Compass',c:'C',loc:'Washington, DC',ty:'Think tank',ln:'CS LB',sig:'Chairs the Alliance for a Better Future policy council (Brad Littlejohn).',fu:'Donors.',ft:'P',cf:'H',src:[47,89]},
+{id:'ifs',n:'Institute for Family Studies (IFS)',s:'IFS',c:'C',loc:'Charlottesville, VA',ty:'Think tank',ln:'CS PE',sig:'Report arguing state AI laws reflect a "pro-human" consensus, not a patchwork (2026); endorsed the GUARD Act and the People-First Chatbot Act, H.R. 9619 (Jul 9, 2026).',fu:'Donors.',ft:'P',cf:'H',src:[48,49,99,89]},
+{id:'itif',n:'ITIF / Center for Data Innovation',s:'ITIF / CDI',c:'C',loc:'Washington, DC',ty:'Think tank',ln:'PE CP',sig:'Praised the March 2026 White House framework for avoiding "alarmism" about jobs and copyright.',fu:'Includes major tech firms.',ft:'M',cf:'H',src:[50]},
+{id:'niskanen',n:'Niskanen Center',s:'Niskanen',c:'C',loc:'Washington, DC',ty:'Think tank',ln:'SC',sig:NR+'.',fu:'Donors.',ft:'P',cf:'L',src:[]},
+{id:'cop',n:'Chamber of Progress',s:'Chamber of Progress',c:'C',loc:'US',ty:'Industry-funded policy group',ln:'PE CP',sig:NR+'.',fu:'Tech companies.',ft:'C',cf:'L',src:[]},
+{id:'ainow',n:'AI Now Institute',s:'AI Now',c:'D',loc:'New York',ty:'Nonprofit',ln:'CP LB CR',sig:'"Artificial Power" landscape report (2025); critical of both frontier-safety framings and deregulatory preemption.',fu:'MacArthur Foundation $2M (2025); Humanity AI $500K (May 2026).',ft:'P',cf:'H',src:[39,40,43]},
+{id:'ds',n:'Data & Society',s:'Data & Society',c:'D',loc:'New York',ty:'Nonprofit',ln:'LB DM CR',sig:'Leads the $3M Humanity AI "AI Civics" initiative (May 2026).',fu:'Foundations, including Humanity AI.',ft:'P',cf:'H',src:[51,52]},
+{id:'cdt',n:'Center for Democracy & Technology (CDT)',s:'CDT',c:'D',loc:'Washington, DC',ty:'Nonprofit',ln:'CR PR PE',sig:'Co-led (with ARI) the Sep 9, 2026 coalition letter on the EO 14409 framework, signed by groups from Americans for Prosperity to Public Citizen.',fu:'Foundations + some corporate; Humanity AI $500K.',ft:'M',cf:'H',src:[43,45]},
+{id:'dair',n:'Distributed AI Research Institute (DAIR)',s:'DAIR',c:'D',loc:'US',ty:'Nonprofit',ln:'CR LB',sig:'Humanity AI inaugural grantee (May 2026).',fu:'Foundations; Humanity AI $500K.',ft:'P',cf:'H',src:[43]},
+{id:'techequity',n:'TechEquity',s:'TechEquity',c:'D',loc:'US',ty:'Nonprofit',ln:'LB CR',sig:'Humanity AI inaugural grantee (May 2026).',fu:'Foundations; Humanity AI $500K.',ft:'P',cf:'H',src:[43]},
+{id:'pai',n:'Partnership on AI',s:'Partnership on AI',xs:'PAI',c:'D',loc:'US',ty:'Nonprofit',ln:'ST CR',sig:'Humanity AI inaugural grantee (May 2026).',fu:'Foundations and corporate; Humanity AI $500K.',ft:'M',cf:'H',src:[43]},
+{id:'epic',n:'Electronic Privacy Information Center (EPIC)',s:'EPIC',c:'D',loc:'Washington, DC',ty:'Nonprofit',ln:'PR CR',sig:NR+'.',fu:'Donors / foundations.',ft:'P',cf:'L',src:[]},
+{id:'eff',n:'Electronic Frontier Foundation (EFF)',s:'EFF',c:'D',loc:'San Francisco',ty:'Nonprofit',ln:'PR CR',sig:NR+'.',fu:'Donors / foundations.',ft:'P',cf:'L',src:[]},
+{id:'pubcit',n:'Public Citizen',s:'Public Citizen',c:'D',loc:'Washington, DC',ty:'Nonprofit',ln:'CR CS PE',sig:'Co-signed the Sep 9, 2026 EO 14409 framework letter; supports the GUARD Act and H.R. 9619.',fu:'Donors / foundations.',ft:'P',cf:'M',src:[45,49]},
+{id:'freepress',n:'Free Press',s:'Free Press',c:'D',loc:'US',ty:'Nonprofit',ln:'DM CR',sig:'Co-signed the Sep 9, 2026 EO 14409 framework letter.',fu:'Donors / foundations.',ft:'P',cf:'M',src:[45]},
+{id:'csm',n:'Common Sense Media',s:'Common Sense Media',c:'D',loc:'San Francisco',ty:'Nonprofit',ln:'CS',sig:NR+'.',fu:'Donors / foundations.',ft:'P',cf:'L',src:[]},
+{id:'ada',n:'Ada Lovelace Institute',s:'Ada Lovelace',c:'D',loc:'London',ty:'Nonprofit (Nuffield Foundation)',ln:'SC CR DM',sig:'Public-attitudes research on AI regulation (polling figures come from a secondary summary; verify against the primary report).',fu:'Nuffield Foundation.',ft:'P',cf:'M',src:[53]},
+{id:'edri',n:'European Digital Rights (EDRi)',s:'EDRi',c:'D',loc:'Brussels',ty:'Rights network',ln:'CR PR',sig:'Joint analysis arguing the AI Omnibus "should not have happened" (Jun 2026); "Stop the Digital Omnibus" letter signed by 127 groups (Nov 2025).',fu:'Foundations.',ft:'P',cf:'H',src:[54,55,100]},
+{id:'algowatch',n:'AlgorithmWatch',s:'AlgorithmWatch',c:'D',loc:'Berlin',ty:'Rights NGO',ln:'CR PR',sig:'Joint AI Omnibus analysis with EDRi and others (Jun 2026); opposed reopening the AI Act.',fu:'Foundations.',ft:'P',cf:'H',src:[54,55]},
+{id:'ecnl',n:'European Center for Not-for-Profit Law (ECNL)',s:'ECNL',c:'D',loc:'Europe',ty:'Rights NGO',ln:'CR PR',sig:'Joint AI Omnibus analysis with EDRi and others (Jun 2026).',fu:'Foundations.',ft:'P',cf:'H',src:[54]},
+{id:'accessnow',n:'Access Now',s:'Access Now',c:'D',loc:'Global',ty:'Rights NGO',ln:'CR PR',sig:'Part of the EU rights coalition opposing the AI Omnibus (individual role not verified).',fu:'Foundations.',ft:'P',cf:'M',src:[55]},
+{id:'mozilla',n:'Mozilla Foundation',s:'Mozilla Fdn',c:'D',loc:'Global',ty:'Foundation and research',ln:'OW CP',sig:'Founding member of Humanity AI.',fu:'Mozilla Corporation revenue.',ft:'C',cf:'H',src:[56,57]},
+{id:'stanford',n:'Stanford HAI / RegLab / CRFM',s:'Stanford HAI',c:'E',loc:'Stanford, CA',ty:'University',ln:'TR ST LB',sig:'Faculty co-authored the California Report on Frontier AI Policy (Jun 2025), widely reported as the template for SB 53; Rishi Bommasani is a lead on the International AI Safety Report 2026.',fu:'University, corporate, philanthropy.',ft:'M',cf:'M',src:[]},
+{id:'oxaigi',n:'Oxford Martin AI Governance Initiative',s:'Oxford AIGI',c:'E',loc:'Oxford',ty:'University',ln:'FR IC ST',sig:'International governance and verification research.',fu:'Coefficient Giving $8.7M (May 2026, per Trace).',ft:'P',cf:'M',src:[32]},
+{id:'mila',n:'Mila / LawZero',s:'Mila / LawZero',c:'E',loc:'Montréal',ty:'Institute / nonprofit',ln:'FR IC',sig:'Yoshua Bengio chairs the International AI Safety Report and co-chairs the UN Scientific Panel on AI.',fu:'Public + philanthropic.',ft:'M',cf:'H',src:[58,59]},
+{id:'cambridge',n:'Cambridge LCFI / CSER',s:'Cambridge LCFI',c:'E',loc:'Cambridge, UK',ty:'University',ln:'',sig:NR+'.',fu:'University / philanthropy.',ft:'M',cf:'L',src:[]},
+{id:'mit',n:'MIT FutureTech',s:'MIT FutureTech',c:'E',loc:'Cambridge, MA',ty:'University',ln:'',sig:NR+'.',fu:'University / philanthropy.',ft:'M',cf:'L',src:[]},
+{id:'bkc',n:'Harvard Berkman Klein Center',s:'Berkman Klein',c:'E',loc:'Cambridge, MA',ty:'University',ln:'',sig:NR+'.',fu:'University / philanthropy.',ft:'M',cf:'L',src:[]},
+{id:'cltc',n:'Berkeley Center for Long-Term Cybersecurity (CLTC)',s:'Berkeley CLTC',c:'E',loc:'Berkeley',ty:'University',ln:'',sig:NR+'.',fu:'University / philanthropy.',ft:'M',cf:'L',src:[]},
+{id:'citp',n:'Princeton CITP',s:'Princeton CITP',c:'E',loc:'Princeton, NJ',ty:'University',ln:'',sig:NR+'.',fu:'University / philanthropy.',ft:'M',cf:'L',src:[]},
+{id:'sri',n:'Schwartz Reisman Institute for Technology and Society',s:'Schwartz Reisman',c:'E',loc:'Toronto',ty:'University',ln:'',sig:NR+'.',fu:'University / philanthropy.',ft:'M',cf:'L',src:[]},
+{id:'ceps',n:'CEPS',s:'CEPS',c:'F',loc:'Brussels',ty:'Think tank',ln:'CP SC',sig:'EU AI Act implementation commentary (Omnibus position not verified).',fu:'Mixed (not re-verified).',ft:'M',cf:'L',src:[]},
+{id:'bruegel',n:'Bruegel',s:'Bruegel',c:'F',loc:'Brussels',ty:'Think tank',ln:'CP SC',sig:'EU AI Act implementation commentary (Omnibus position not verified).',fu:'Mixed (not re-verified).',ft:'M',cf:'L',src:[]},
+{id:'interface',n:'interface (formerly Stiftung Neue Verantwortung)',s:'interface',c:'F',loc:'Berlin',ty:'Think tank',ln:'CP SC',sig:'EU AI Act implementation commentary (Omnibus position not verified).',fu:'Mixed (not re-verified).',ft:'M',cf:'L',src:[]},
+{id:'cerre',n:'CERRE',s:'CERRE',c:'F',loc:'Brussels',ty:'Think tank',ln:'CP SC',sig:'EU AI Act implementation commentary (Omnibus position not verified).',fu:'Industry members.',ft:'C',cf:'L',src:[]},
+{id:'bertelsmann',n:'Bertelsmann Stiftung',s:'Bertelsmann',c:'F',loc:'Germany',ty:'Foundation / think tank',ln:'CP SC',sig:'EU AI Act implementation commentary (Omnibus position not verified).',fu:'Mixed (not re-verified).',ft:'M',cf:'L',src:[]},
+{id:'kira',n:'KIRA',s:'KIRA',c:'F',loc:'Germany',ty:'Think tank',ln:'CP SC',sig:'EU AI Act implementation commentary (Omnibus position not verified).',fu:'Mixed (not re-verified).',ft:'M',cf:'L',src:[]},
+{id:'pourdemain',n:'Pour Demain',s:'Pour Demain',c:'F',loc:'Europe',ty:'Think tank',ln:'CP SC',sig:'EU AI Act implementation commentary (Omnibus position not verified).',fu:'Mixed (not re-verified).',ft:'M',cf:'L',src:[]},
+{id:'concordia',n:'Concordia AI',s:'Concordia AI',c:'G',loc:'Beijing / Singapore',ty:'Social enterprise',ln:'FR IC',sig:'"State of AI Safety in China" (2025, 2026); Frontier AI Risk Management Framework 2.0 with Shanghai AI Lab, mapping 13 red-line scenarios to China\'s TC260 framework and the EU Code of Practice (Jul 19, 2026).',fu:'Not disclosed.',ft:'N',cf:'H',src:[60,61,62]},
+{id:'caict',n:'China Academy of Information and Communications Technology (CAICT)',s:'CAICT',c:'G',loc:'Beijing',ty:'MIIT-affiliated institute',ln:'ST AG',sig:'AI Safety Governance Blue Book (Jan 2026); Agent Governance Research Report proposing a three-layer approach (Sep 2026).',fu:'State.',ft:'G',cf:'H',src:[63,64]},
+{id:'shlab',n:'Shanghai AI Laboratory',s:'Shanghai AI Lab',c:'G',loc:'Shanghai',ty:'State-backed lab',ln:'FR',sig:'SafeWork-F1 "yellow line" thresholds (Jul 2025); co-developed the Frontier AI Risk Management Framework 2.0 (Jul 2026).',fu:'State.',ft:'G',cf:'H',src:[65,66,61]},
+{id:'tsinghua',n:'Tsinghua University Institute for AI International Governance (I-AIIG)',s:'Tsinghua I-AIIG',c:'G',loc:'Beijing',ty:'University',ln:'IC',sig:'Measurable AI governance overview (Nov 2025); World AI Capacity Index draft (Jul 2026).',fu:'Not stated.',ft:'N',cf:'H',src:[67,68]},
+{id:'dfl',n:'Digital Futures Lab',s:'Digital Futures Lab',xs:'Digital Futures',c:'G',loc:'Goa, India',ty:'Research and advisory',ln:'OW LB SC',sig:'"Strategic Priorities for India" (Oct 2026), arguing policy must look beyond compute to work, welfare and institutions; "Advancing Open Source AI in India" (2026).',fu:'Project funding (GIZ, UNDP).',ft:'G',cf:'H',src:[69,70]},
+{id:'gcaig',n:'Global Center on AI Governance',s:'Global Center on AI Gov.',c:'G',loc:'South Africa',ty:'Nonprofit',ln:'CR IC',sig:'Global Index on Responsible AI, 2nd edition (Jul 8, 2026; 135 countries): Africa\'s mean score 21.79 against a global mean of 35.02.',fu:'Not stated.',ft:'N',cf:'H',src:[71,72]},
+{id:'rica',n:'Research ICT Africa',s:'Research ICT Africa',c:'G',loc:'Cape Town',ty:'Think tank',ln:'LB AG DM',sig:'"Determining responsibility for agentic AI" (Dec 2025); "Just AI, labour and inequality in Africa" (Oct 2026).',fu:'Not stated.',ft:'N',cf:'M',src:[73]},
+{id:'cenia',n:'CENIA (National Center for Artificial Intelligence, Chile)',s:'CENIA',c:'G',loc:'Santiago',ty:'National AI centre',ln:'SC',sig:'Latin American AI Index (ILIA) 2025 with ECLAC (Oct 2025): the region has 6.6% of world GDP but 1.12% of AI investment.',fu:'Public (not verified).',ft:'G',cf:'M',src:[74]},
+{id:'cigi',n:'Centre for International Governance Innovation (CIGI)',s:'CIGI',c:'G',loc:'Waterloo, Canada',ty:'Think tank',ln:'IC',sig:'"AI\'s Global South Pivot" (Feb 2026); paper on middle-income economies (Sep 2026).',fu:'Endowment (not verified).',ft:'P',cf:'M',src:[75,76]},
+{id:'aiverify',n:'AI Verify Foundation',s:'AI Verify',c:'G',loc:'Singapore',ty:'IMDA not-for-profit',ln:'ST AG',sig:'Global AI Assurance Pilot report (2026), pairing 17 deployers with 16 testers.',fu:'Government + members.',ft:'G',cf:'H',src:[77,78]},
+{id:'ukaisi',n:'UK AI Security Institute',s:'UK AISI',c:'H',loc:'London',ty:'Government',ln:'FR BC NS',sig:'Joint evaluations; coordinates the International Network for Advanced AI Measurement, Evaluation and Science (Dec 2025). Renamed from AI Safety Institute, Feb 2025.',fu:'HM Government.',ft:'G',cf:'H',src:[14]},
+{id:'caisi',n:'Center for AI Standards and Innovation (CAISI), NIST',s:'CAISI',c:'H',loc:'Gaithersburg, MD',ty:'US government',ln:'NS ST OW',sig:'Evaluations of PRC open-weight models: DeepSeek V4 Pro (May 1, 2026), GLM-5.2 (Jul 17), Kimi K3 with UK AISI (Jul 23), GLM-5.3 (Sep 17); testing agreements with Google DeepMind, Microsoft and xAI (May 5, 2026).',fu:'Appropriations (reported $10M in FY2026; a House draft would authorize $100M a year for 2027–29).',ft:'G',cf:'H',src:[16,17,15,9]},
+{id:'jaisi',n:'Japan AI Safety Institute',s:'Japan AISI',c:'H',loc:'Tokyo',ty:'Government',ln:'ST AG',sig:'Guide to Evaluation Perspectives on AI Safety, v1.20 (Jul 7, 2026).',fu:'Government.',ft:'G',cf:'H',src:[79,80]},
+{id:'iasr',n:'International AI Safety Report',s:'AI Safety Report',c:'H',loc:'International',ty:'Expert panel',ln:'FR',sig:'2026 edition (Feb 3, 2026; more than 100 experts from more than 30 countries), chaired by Yoshua Bengio.',fu:'UK-hosted secretariat.',ft:'G',cf:'H',src:[59,20,95]},
+{id:'unpanel',n:'UN Independent International Scientific Panel on AI',s:'UN Science Panel',c:'H',loc:'New York / Geneva',ty:'UN body',ln:'IC',sig:'Preliminary Report (Jul 1, 2026); 40 members co-chaired by Yoshua Bengio and Maria Ressa; mandate is not to prescribe policy.',fu:'UN.',ft:'G',cf:'H',src:[18,19,58]},
+{id:'oecd',n:'OECD.AI / GPAI',s:'OECD.AI',c:'H',loc:'Paris',ty:'Intergovernmental',ln:'',sig:NR+'.',fu:'Public.',ft:'G',cf:'L',src:[]},
+{id:'unesco',n:'UNESCO',s:'UNESCO',c:'H',loc:'Paris',ty:'UN agency',ln:'',sig:NR+'.',fu:'Public.',ft:'G',cf:'L',src:[]},
+{id:'itu',n:'International Telecommunication Union (ITU)',s:'ITU',c:'H',loc:'Geneva',ty:'UN agency',ln:'',sig:NR+'.',fu:'Public.',ft:'G',cf:'L',src:[]},
+{id:'euaio',n:'EU AI Office / Joint Research Centre',s:'EU AI Office',c:'H',loc:'Brussels',ty:'EU institution',ln:'',sig:NR+'.',fu:'Public.',ft:'G',cf:'L',src:[]},
+{id:'crs',n:'Congressional Research Service (CRS)',s:'CRS',c:'H',loc:'Washington, DC',ty:'Legislative agency',ln:'CG',sig:'R48642 on chip export controls (updated Dec 2, 2026); IF13268 on Executive Order 14409.',fu:'Public.',ft:'G',cf:'H',src:[81,82]},
+{id:'gao',n:'Government Accountability Office (GAO)',s:'GAO',c:'H',loc:'Washington, DC',ty:'Legislative agency',ln:'SC',sig:NR+'.',fu:'Public.',ft:'G',cf:'L',src:[]},
+{id:'waico',n:'World AI Cooperation Organization (WAICO)',s:'WAICO',c:'H',loc:'Shanghai',ty:'Intergovernmental (China-led)',ln:'IC',sig:'Founding agreement signed by 29 states (Jul 16, 2026; later counts of 37 unverified).',fu:'No constitution or budget published as of Aug 2026.',ft:'N',cf:'H',src:[23,24]},
+{id:'anthropic',n:'Anthropic (incl. the Anthropic Institute)',s:'Anthropic',c:'I',loc:'San Francisco',ty:'Company',ln:'FR LB CG PE',sig:'"Policy on the AI Exponential", with an Advanced AI Framework (mandatory independent testing for models above 10^25 FLOP from large developers; government authority to block deployment) and an Economic Policy Framework (Jun 10, 2026); Economic Index (Dec 15, 2026). Moved from supporting SB 53\'s transparency model to calling transparency insufficient. Critics describe the thresholds as potential regulatory capture.',fu:'Commercial revenue. Also a funder: see Public First.',ft:'C',cf:'H',src:[13,1,12,83]},
+{id:'openai',n:'OpenAI',s:'OpenAI',c:'I',loc:'San Francisco',ty:'Company',ln:'LB EN PE',sig:'"Industrial Policy for the Intelligence Age: Ideas to Keep People First" (Apr 6, 2026): a Public Wealth Fund, a tax base shifted toward capital, four-day-workweek pilots and grid expansion. Reportedly supports federal preemption (secondary sources).',fu:'Commercial revenue.',ft:'C',cf:'H',src:[11,84]},
+{id:'microsoft',n:'Microsoft',s:'Microsoft',c:'I',loc:'US',ty:'Company',ln:'FR NS',sig:'Testing agreement with CAISI (May 5, 2026).',fu:'Commercial revenue.',ft:'C',cf:'H',src:[15]},
+{id:'gdm',n:'Google DeepMind',s:'Google DeepMind',c:'I',loc:'London',ty:'Company',ln:'FR NS',sig:'Testing agreement with CAISI (May 5, 2026).',fu:'Commercial revenue.',ft:'C',cf:'H',src:[15]},
+{id:'xai',n:'xAI',s:'xAI',c:'I',loc:'US',ty:'Company',ln:'FR NS',sig:'Testing agreement with CAISI (May 5, 2026).',fu:'Commercial revenue.',ft:'C',cf:'H',src:[15]},
+{id:'meta',n:'Meta',s:'Meta',c:'I',loc:'US',ty:'Company',ln:'',sig:NR+'.',fu:'Commercial revenue.',ft:'C',cf:'L',src:[]},
+{id:'bsa',n:'BSA | The Software Alliance',s:'BSA',c:'I',loc:'Washington, DC',ty:'Trade association',ln:'PE CP',sig:'Welcomed the March 2026 White House framework calling for a national standard that preempts state law.',fu:'Member dues.',ft:'C',cf:'H',src:[85]},
+{id:'ccia',n:'Computer & Communications Industry Association (CCIA)',s:'CCIA',c:'I',loc:'Washington, DC',ty:'Trade association',ln:'PE CP',sig:'Generally supports federal preemption (2026 filings not individually verified).',fu:'Member dues.',ft:'C',cf:'L',src:[]},
+{id:'netchoice',n:'NetChoice',s:'NetChoice',c:'I',loc:'Washington, DC',ty:'Trade association',ln:'PE CP',sig:'Generally supports federal preemption (2026 filings not individually verified).',fu:'Member dues.',ft:'C',cf:'L',src:[]},
+{id:'technet',n:'TechNet',s:'TechNet',c:'I',loc:'US',ty:'Trade association',ln:'PE CP',sig:'Generally supports federal preemption (2026 filings not individually verified).',fu:'Member dues.',ft:'C',cf:'L',src:[]},
+{id:'fmf',n:'Frontier Model Forum',s:'Frontier Model Forum',c:'I',loc:'US',ty:'Industry body',ln:'FR',sig:NR+'.',fu:'Member dues.',ft:'C',cf:'L',src:[]},
+{id:'ltf',n:'Leading the Future',s:'Leading the Future',c:'I',loc:'US',ty:'Super PAC (hub of a network)',ln:'PE',sig:'Backs candidates favouring a single national AI standard over state laws and lighter rules. Its affiliate Think Big spent more than $8M against RAISE Act sponsor Alex Bores, who lost the June 2026 NY-12 primary.',fu:'$50.1M raised by the main super PAC in 2025 (FEC); more than $125M announced for the midterms (Jan 30, 2026). Donors include a16z, Greg and Anna Brockman ($25M in 2025), Joe Lonsdale, Ron Conway and Perplexity. About $31M on hand at the end of Q2 2026.',ft:'M',cf:'H',src:[101,102,103,104,119,113,93],adv:1},
+{id:'pf',n:'Public First (Public First Action and Public First PAC)',s:'Public First',c:'I',loc:'US',ty:'501(c)(4) + super PAC (hub of a network)',ln:'FR PE CS',sig:'Backs candidates in both parties who support "AI safeguards"; had spent at least $25M on pro-regulation candidates by September 2026, including $7M announced for Sens. Tom Cotton and Josh Hawley and two other Republicans. Founded by former Representatives Brad Carson (D) and Chris Stewart (R).',fu:'$80M raised, according to its organizers (Jun 2026). Anthropic gave $20M to the nonprofit (Feb 12, 2026) on condition it not be used for elections; Dario Amodei gave $1M; employees of Anthropic, OpenAI and Google DeepMind gave more than $2.6M.',ft:'M',cf:'H',src:[87,86,101,102,106,107],adv:1},
+{id:'ica',n:'Innovation Council Action',s:'Innovation Council',c:'I',loc:'US',ty:'Nonprofit political group (donors not disclosed)',ln:'PE EN',sig:'Plans to spend more than $100M in the 2026 midterms advancing the administration\'s AI agenda: a national standard in place of state laws, deregulation and faster data-centre construction. Scores lawmakers on support for that agenda. Led by Taylor Budowich, a former Trump White House deputy chief of staff.',fu:'Not disclosed.',ft:'N',cf:'H',src:[105,46,88],adv:1},
+{id:'abf',n:'Alliance for a Better Future',s:'Alliance Better Future',c:'I',loc:'US',ty:'Advocacy coalition',ln:'CS',sig:'Eight-figure 2026 campaign for protections for minors, launched Mar 23, 2026 by Heritage, American Compass, IFS and others.',fu:'Not disclosed.',ft:'N',cf:'H',src:[89,47],adv:1},
+{id:'thinkbig',n:'Think Big PAC',s:'Think Big PAC',c:'I',loc:'US',ty:'Super PAC (Leading the Future affiliate)',ln:'PE',sig:'Backs Democratic candidates aligned with Leading the Future; spent more than $8M against Alex Bores in NY-12. Reported $21.3M in spending through one consultancy (FEC, as of Oct 2026).',fu:'Leading the Future $5M (Q1 2026, FEC).',ft:'M',cf:'H',src:[103,102,113],adv:1},
+{id:'amission',n:'American Mission PAC',s:'American Mission PAC',c:'I',loc:'US',ty:'Super PAC (Leading the Future affiliate)',ln:'PE',sig:'Backs Republican candidates aligned with Leading the Future. Reported $17.4M in spending through one media firm since December 2025 (FEC). A state committee, American Mission Florida, received a further $3M in Q1 2026.',fu:'Leading the Future $5M (Q1 2026, FEC).',ft:'M',cf:'H',src:[103,102,101],adv:1},
+{id:'buildai',n:'Build American AI',s:'Build American AI',c:'I',loc:'US',ty:'501(c)(4) (Leading the Future affiliate)',ln:'PE',sig:'Runs issue ads aimed at policymakers making the case for a uniform national approach to AI.',fu:'Donors not publicly disclosed; Leading the Future transferred $500K on Oct 9, 2026 (FEC).',ft:'N',cf:'H',src:[101,102],adv:1},
+{id:'atep',n:'American Technology Excellence Project',s:'Am. Tech Excellence Project',xs:'ATEP',c:'I',loc:'US (state races)',ty:'Super PAC (Meta-backed)',ln:'PE CS',sig:'Launched Sep 2025 to back state candidates of both parties who favour AI development and to oppose state tech bills Meta calls onerous; also promotes parental control over children\'s use of apps and AI.',fu:'Meta, reported $45M (Sep 2025).',ft:'C',cf:'H',src:[111,101,112],adv:1},
+{id:'metac',n:'Mobilizing Economic Transformation Across California',s:'Meta California PAC',c:'I',loc:'California',ty:'State super PAC (Meta-backed)',ln:'PE',sig:'Launched Aug 2025 to back California state candidates who favour AI and tech innovation.',fu:'Meta, "tens of millions" (reported Aug 2025).',ft:'C',cf:'M',src:[112],adv:1},
+{id:'forge',n:'Forge the Future PAC',s:'Forge the Future PAC',c:'I',loc:'US',ty:'Super PAC (Meta-backed)',ln:'PE',sig:'Backs Republican candidates; part of Meta\'s roughly $65M midterm effort focused on state races.',fu:'Meta (share of about $65M not specified).',ft:'C',cf:'H',src:[101,105],adv:1},
+{id:'mot',n:'Making Our Tomorrow PAC',s:'Making Our Tomorrow',c:'I',loc:'US',ty:'Super PAC (Meta-backed)',ln:'PE',sig:'Backs Democratic candidates; part of Meta\'s roughly $65M midterm effort focused on state races.',fu:'Meta (share of about $65M not specified).',ft:'C',cf:'H',src:[101,105],adv:1},
+{id:'dov',n:'Defending Our Values PAC',s:'Defending Our Values',c:'I',loc:'US',ty:'Super PAC (Public First affiliate)',ln:'FR PE',sig:'Backs Republican candidates who support AI safeguards. About $1.3M on hand at the end of Q1 2026.',fu:'Affiliated with Public First; transfers not given in the sources reviewed.',ft:'M',cf:'H',src:[101,103],adv:1},
+{id:'jad',n:'Jobs and Democracy PAC',s:'Jobs and Democracy PAC',c:'I',loc:'US',ty:'Super PAC (Public First affiliate)',ln:'FR PE',sig:'Backs Democratic candidates who support AI safeguards.',fu:'Affiliated with Public First; transfers not given in the sources reviewed.',ft:'M',cf:'H',src:[101,103],adv:1},
+{id:'guardrails',n:'Guardrails Alliance / Guardrails Action',s:'Guardrails Alliance',c:'I',loc:'US',ty:'Super PAC + 501(c)(4)',ln:'FR PE LB',sig:'Launched Jun 2026 to counter AI-industry election spending; backed Alex Bores in NY-12. Its nonprofit arm set out demands for candidates (Oct 2026), and in Dec 2026 it placed $600K of ads pressing incoming House Democrats to follow through on AI regulation. Led by Democratic operatives Shaunna Thomas and Leah Hunt-Hendrix.',fu:'$11.7M raised across both entities (Oct 2026), from tech workers, labour unions and parents; more than $215K from current and former OpenAI employees.',ft:'M',cf:'H',src:[104,108,109,110,114,115,102],adv:1},
+{id:'tomorrow',n:'Tomorrow Together PAC',s:'Tomorrow Together PAC',c:'I',loc:'US',ty:'Super PAC',ln:'FR PE',sig:'Aims to get Democrats to adopt AI regulation as their issue.',fu:'At least $10M raised from Democratic party donors and AI-safety advocates (self-reported, Sep 2026); donors not itemized here.',ft:'P',cf:'M',src:[106],adv:1},
+{id:'ycpb',n:'You Can Push Back',s:'You Can Push Back',c:'I',loc:'New York',ty:'Super PAC',ln:'FR',sig:'Backed Alex Bores in the NY-12 primary while campaigning for AI safety.',fu:'Chris Larsen, $3.5M.',ft:'P',cf:'H',src:[116,117],adv:1},
+{id:'dreamnyc',n:'Dream NYC',s:'Dream NYC',c:'I',loc:'New York',ty:'Super PAC (race-specific)',ln:'FR',sig:'Backed Alex Bores in NY-12, presenting him as a check on tech billionaires.',fu:'Individual donors, including AI-safety-aligned tech employees; total not found.',ft:'P',cf:'M',src:[117,118],adv:1}
+];
+const F=[
+{id:'f_cg',n:'Coefficient Giving (formerly Open Philanthropy)',s:'Coefficient Giving',xs:'Coefficient',t:'P',note:'Renamed from Open Philanthropy in November 2025. The source report calls it the dominant funder of frontier-risk governance research; Trace puts its total 2026 giving across all causes at about $1.19B.',src:[32,30]},
+{id:'f_hai',n:'Humanity AI',s:'Humanity AI',t:'P',note:'A $500M, five-year pooled fund co-chaired by MacArthur and Omidyar. First grants on May 11–12, 2026: about $8M at $500K each, plus a $10M open call. Inside Philanthropy notes that all inaugural grantees were prior grantees of the founding funders.',src:[43,39,51,57]},
+{id:'f_mac',n:'John D. and Catherine T. MacArthur Foundation',s:'MacArthur',t:'P',mem:1,chair:1,note:'Co-chair of Humanity AI; also funds publishers directly.',src:[39,40]},
+{id:'f_omi',n:'Omidyar Network',s:'Omidyar Network',t:'P',mem:1,chair:1,note:'Co-chair of Humanity AI.',src:[43]},
+{id:'f_ford',n:'Ford Foundation',s:'Ford',t:'P',mem:1,note:'Member of Humanity AI.',src:[57,51]},
+{id:'f_mellon',n:'Mellon Foundation',s:'Mellon',t:'P',mem:1,note:'Member of Humanity AI.',src:[57,51]},
+{id:'f_mozf',n:'Mozilla Foundation',s:'Mozilla Fdn',t:'P',mem:1,pub:'mozilla',note:'Founding member of Humanity AI; also a publisher.',src:[56,57]},
+{id:'f_dd',n:'Doris Duke Foundation',s:'Doris Duke',t:'P',mem:1,note:'Member of Humanity AI.',src:[57,51]},
+{id:'f_lumina',n:'Lumina Foundation',s:'Lumina',t:'P',mem:1,note:'Member of Humanity AI.',src:[57,51]},
+{id:'f_kapor',n:'Kapor Foundation',s:'Kapor',t:'P',mem:1,note:'Member of Humanity AI.',src:[57,51]},
+{id:'f_packard',n:'David and Lucile Packard Foundation',s:'Packard',t:'P',mem:1,note:'Member of Humanity AI.',src:[57,51]},
+{id:'f_siegel',n:'Siegel Family Endowment',s:'Siegel',t:'P',mem:1,note:'Member of Humanity AI.',src:[57,51]},
+{id:'f_nuff',n:'Nuffield Foundation',s:'Nuffield',t:'P',note:'Funds the Ada Lovelace Institute.',src:[]},
+{id:'f_anth',n:'Anthropic',s:'Anthropic',t:'C',pub:'anthropic',note:'An AI developer and an interested party in the policies Public First supports. Anthropic says its money to Public First\'s nonprofit arm is restricted to public education.',src:[87,86]},
+{id:'f_a16z',n:'Andreessen Horowitz (a16z)',s:'a16z',t:'C',note:'Venture capital firm; listed as a backer of Leading the Future, with Marc Andreessen and Ben Horowitz named personally in some reports.',src:[86,93,101,105]},
+{id:'f_perp',n:'Perplexity',s:'Perplexity',t:'C',note:'AI company; donor to Leading the Future.',src:[86]},
+{id:'f_mozc',n:'Mozilla Corporation',s:'Mozilla Corp',t:'C',note:'Revenue funds the Mozilla Foundation.',src:[]},
+{id:'f_amodei',n:'Dario Amodei',s:'Dario Amodei',xs:'D. Amodei',t:'I',note:'Anthropic\'s chief executive; gave $1M personally to the Public First Action super PAC.',src:[87]},
+{id:'f_brock',n:'Greg Brockman',s:'Greg Brockman',xs:'G. Brockman',t:'I',note:'OpenAI president and co-founder. He and Anna Brockman gave Leading the Future $25M in 2025 (FEC); a planned second $25M was withdrawn, partly after objections inside OpenAI.',src:[102,104]},
+{id:'f_lons',n:'Joe Lonsdale',s:'Joe Lonsdale',xs:'J. Lonsdale',t:'I',note:'Investor; donor to Leading the Future.',src:[86,93]},
+{id:'f_conway',n:'Ron Conway',s:'Ron Conway',xs:'R. Conway',t:'I',note:'Investor; donor to Leading the Future.',src:[86]},
+{id:'f_emp',n:'AI-company employees (aggregate)',s:'AI-lab employees',t:'I',note:'Rank-and-file employees of AI companies, shown in aggregate: donors to AVERI at its launch and to political groups on both sides of the regulation debate.',src:[34,106,109]},
+{id:'f_meta',n:'Meta',s:'Meta',t:'C',pub:'meta',note:'Funds a network of super PACs focused mainly on state races, expected to spend about $65M in the 2026 midterms.',src:[101,105,111]},
+{id:'f_larsen',n:'Chris Larsen',s:'Chris Larsen',xs:'C. Larsen',t:'I',note:'Crypto executive and Anthropic investor; funded You Can Push Back with $3.5M.',src:[116,117]},
+{id:'f_ltf',n:'Leading the Future',s:'Leading the Future',xs:'LTF',t:'X',pub:'ltf',note:'Super PAC that routes money to affiliated super PACs and a 501(c)(4). It sent $13M to affiliates in Q1 2026, per FEC filings.',src:[103,102]},
+{id:'f_pf',n:'Public First',s:'Public First',t:'X',pub:'pf',note:'Political network of a 501(c)(4) and affiliated super PACs; transfers to its affiliates are not given in the sources reviewed.',src:[101,103]},
+{id:'f_us',n:'US federal appropriations',s:'US Congress',t:'G',note:'Funds CAISI and the legislative support agencies.',src:[17]},
+{id:'f_uk',n:'UK Government',s:'UK Government',xs:'UK Govt',t:'G',note:'Funds the AI Security Institute and hosts the International AI Safety Report secretariat.',src:[14]},
+{id:'f_jp',n:'Government of Japan',s:'Japan Govt',t:'G',note:'Funds the Japan AI Safety Institute.',src:[79]},
+{id:'f_prc',n:'People\'s Republic of China (state)',s:'PRC state',t:'G',note:'Funds CAICT (affiliated with the Ministry of Industry and Information Technology) and Shanghai AI Lab.',src:[63,65]},
+{id:'f_sg',n:'Government of Singapore (IMDA)',s:'Singapore IMDA',t:'G',note:'The AI Verify Foundation is a not-for-profit set up by IMDA, funded by government and members.',src:[77]},
+{id:'f_eu',n:'European Union budget',s:'EU budget',t:'G',note:'Funds the EU AI Office and the Joint Research Centre.',src:[]},
+{id:'f_giz',n:'GIZ (German development agency)',s:'GIZ',t:'G',note:'Project funding for Digital Futures Lab.',src:[69]},
+{id:'f_undp',n:'UN Development Programme (UNDP)',s:'UNDP',t:'G',note:'Project funding for Digital Futures Lab.',src:[69]},
+{id:'f_un',n:'UN member states',s:'UN member states',xs:'UN members',t:'G',note:'Fund the UN Scientific Panel on AI, UNESCO and ITU.',src:[18]},
+{id:'f_oecd',n:'OECD member governments',s:'OECD members',t:'G',note:'Fund OECD.AI and GPAI.',src:[]}
+];
+const AG='grant aggregator',DEF='public body funded by its government';
+const E=[
+{f:'f_cg',p:'govai',a:54.5e6,l:'General support',d:'undated',src:[30,90],ti:'grant aggregators (grants.watch, GrantedAI)',cf:'M'},
+{f:'f_cg',p:'iaps',a:18.86e6,l:'General support',d:'May 2026',src:[32],ti:AG+' (Trace/Manifund)',cf:'M'},
+{f:'f_cg',p:'oxaigi',a:8.7e6,l:'Grant',d:'May 2026',src:[32],ti:AG+' (Trace/Manifund)',cf:'M'},
+{f:'f_cg',p:'simon',a:5.2e6,l:'Grant',d:'Jul 2026',src:[32],ti:AG+' (Trace/Manifund)',cf:'M'},
+{f:'f_cg',p:'averi',a:4e6,l:'Part of $7.5M raised by launch',d:'by Jan 2026',src:[34,30],ti:'journalism (The Decoder) and an aggregator',cf:'H'},
+{f:'f_cg',p:'aisl',a:470e3,l:'Grant',d:'Jun 2026',src:[32],ti:AG+' (Trace/Manifund)',cf:'M'},
+{f:'f_cg',p:'aei',a:347e3,l:'"AI Policy Conversations"',d:'May 2026',src:[32],ti:AG+' (Trace/Manifund)',cf:'M'},
+{f:'f_cg',p:'epoch',a:0,l:'Funding relationship stated without amount',d:'',src:[],ti:'background knowledge, not re-verified',cf:'L'},
+{f:'f_cg',p:'lawai',a:0,l:'Described as "Coefficient-linked"',d:'',src:[],ti:'background knowledge, not re-verified',cf:'L'},
+{f:'f_cg',p:'cset',a:0,l:'Founding grant, as Open Philanthropy',d:'2019',src:[],ti:'background knowledge, not re-verified',cf:'L'},
+{f:'f_hai',p:'ainow',a:5e5,l:'Inaugural grant',d:'May 2026',src:[43],ti:'journalism (Inside Philanthropy)',cf:'H'},
+{f:'f_hai',p:'cdt',a:5e5,l:'Inaugural grant',d:'May 2026',src:[43],ti:'journalism (Inside Philanthropy)',cf:'H'},
+{f:'f_hai',p:'dair',a:5e5,l:'Inaugural grant',d:'May 2026',src:[43],ti:'journalism (Inside Philanthropy)',cf:'H'},
+{f:'f_hai',p:'pai',a:5e5,l:'Inaugural grant',d:'May 2026',src:[43],ti:'journalism (Inside Philanthropy)',cf:'H'},
+{f:'f_hai',p:'techequity',a:5e5,l:'Inaugural grant',d:'May 2026',src:[43],ti:'journalism (Inside Philanthropy)',cf:'H'},
+{f:'f_hai',p:'cfr',a:5e5,l:'Inaugural grant',d:'May 2026',src:[43],ti:'journalism (Inside Philanthropy)',cf:'H'},
+{f:'f_hai',p:'ds',a:3e6,l:'"AI Civics" initiative led by Data & Society',d:'May 2026',src:[51,52],ti:AG+' (GrantedAI)',cf:'M'},
+{f:'f_mac',p:'ainow',a:2e6,l:'Grant',d:'2025',src:[39,40],ti:AG+' (GrantedAI)',cf:'M'},
+{f:'f_mac',p:'brookings',a:2e6,l:'Grant',d:'2025',src:[39],ti:AG+' (GrantedAI)',cf:'M'},
+{f:'f_nuff',p:'ada',a:0,l:'Core funder',d:'',src:[],ti:'background knowledge, not re-verified',cf:'L'},
+{f:'f_mozc',p:'mozilla',a:0,l:'Corporate revenue',d:'',src:[],ti:'background knowledge, not re-verified',cf:'L'},
+{f:'f_anth',p:'pf',a:20e6,l:'To the nonprofit arm (reportedly $40M cumulative by Nov 2026, per secondary reporting)',d:'Feb 12, 2026',src:[87,86],ti:'journalism (The Hill)',cf:'H'},
+{f:'f_amodei',p:'pf',a:1e6,l:'Personal donation to the super PAC',d:'2026',src:[87],ti:'journalism (The Hill)',cf:'H'},
+{f:'f_a16z',p:'ltf',a:0,l:'Donor; share of $125M not disclosed',d:'2025',src:[86,93],ti:'secondary summary and encyclopedia (CNBC cited, not linked)',cf:'M'},
+{f:'f_brock',p:'ltf',a:25e6,l:'With Anna Brockman; a planned second $25M was withdrawn',d:'2025',src:[102,104],ti:'journalism (The Intercept, from FEC data; Axios)',cf:'H'},
+{f:'f_lons',p:'ltf',a:0,l:'Donor; share not disclosed',d:'2025',src:[86,93],ti:'secondary summary and encyclopedia (CNBC cited, not linked)',cf:'M'},
+{f:'f_conway',p:'ltf',a:0,l:'Donor; share not disclosed',d:'2025',src:[86],ti:'secondary summary (CNBC cited, not linked)',cf:'M'},
+{f:'f_perp',p:'ltf',a:0,l:'Donor; share not disclosed',d:'2025',src:[86],ti:'secondary summary (CNBC cited, not linked)',cf:'M'},
+{f:'f_emp',p:'pf',a:2.6e6,l:'More than $2.6M from employees of Anthropic, OpenAI and Google DeepMind',d:'by Sep 2026',src:[106],ti:'journalism (San Francisco Standard)',cf:'H'},
+{f:'f_emp',p:'guardrails',a:215e3,l:'More than $215K from seven current and one former OpenAI employee',d:'2026',src:[109],ti:'secondary report of WIRED (IBTimes)',cf:'M'},
+{f:'f_emp',p:'dreamnyc',a:2e5,l:'$200K from one OpenAI employee',d:'2026',src:[118],ti:'reprint of Transformer reporting on FEC records',cf:'M'},
+{f:'f_meta',p:'atep',a:45e6,l:'Reported commitment',d:'Sep 2025',src:[101,111],ti:'journalism (Axios)',cf:'H'},
+{f:'f_meta',p:'metac',a:0,l:'"Tens of millions" (reported)',d:'Aug 2025',src:[112],ti:'secondary report of Politico (PYMNTS)',cf:'M'},
+{f:'f_meta',p:'forge',a:0,l:'Share of about $65M not specified',d:'2026',src:[101,105],ti:'journalism (Axios, citing NYT)',cf:'H'},
+{f:'f_meta',p:'mot',a:0,l:'Share of about $65M not specified',d:'2026',src:[101,105],ti:'journalism (Axios, citing NYT)',cf:'H'},
+{f:'f_larsen',p:'ycpb',a:3.5e6,l:'Single donor',d:'2026',src:[116,117],ti:'journalism (The American Prospect)',cf:'H'},
+{f:'f_ltf',p:'thinkbig',a:5e6,l:'Transfer',d:'Q1 2026',src:[103],ti:'journalism (Axios, from FEC filings)',cf:'H'},
+{f:'f_ltf',p:'amission',a:5e6,l:'Transfer (plus $3M to American Mission Florida)',d:'Q1 2026',src:[103],ti:'journalism (Axios, from FEC filings)',cf:'H'},
+{f:'f_ltf',p:'buildai',a:5e5,l:'Transfer',d:'Oct 9, 2026',src:[102],ti:'journalism (The Intercept, from FEC filings)',cf:'H'},
+{f:'f_pf',p:'dov',a:0,l:'Affiliated super PAC',d:'',src:[101,103],ti:'journalism (Axios)',cf:'H'},
+{f:'f_pf',p:'jad',a:0,l:'Affiliated super PAC',d:'',src:[101,103],ti:'journalism (Axios)',cf:'H'},
+{f:'f_emp',p:'averi',a:0,l:'Individual donations',d:'by Jan 2026',src:[34],ti:'journalism (The Decoder)',cf:'H'},
+{f:'f_us',p:'caisi',a:10e6,l:'Reported FY2026 funding',d:'FY2026',src:[17],ti:'low-provenance website',cf:'L'},
+{f:'f_us',p:'crs',a:0,l:'Appropriations',d:'',src:[],ti:DEF,cf:'H'},
+{f:'f_us',p:'gao',a:0,l:'Appropriations',d:'',src:[],ti:DEF,cf:'H'},
+{f:'f_uk',p:'ukaisi',a:0,l:'Government funding',d:'',src:[14],ti:DEF,cf:'H'},
+{f:'f_uk',p:'iasr',a:0,l:'Hosts the secretariat',d:'',src:[59],ti:'the report describes a UK-hosted secretariat; funding terms not stated',cf:'M'},
+{f:'f_jp',p:'jaisi',a:0,l:'Government funding',d:'',src:[79],ti:DEF,cf:'H'},
+{f:'f_prc',p:'caict',a:0,l:'State funding',d:'',src:[63],ti:DEF,cf:'H'},
+{f:'f_prc',p:'shlab',a:0,l:'State funding',d:'',src:[65],ti:DEF,cf:'H'},
+{f:'f_sg',p:'aiverify',a:0,l:'Government funding, with members',d:'',src:[77,78],ti:"the foundation's own report",cf:'H'},
+{f:'f_eu',p:'euaio',a:0,l:'EU budget',d:'',src:[],ti:DEF,cf:'H'},
+{f:'f_giz',p:'dfl',a:0,l:'Project funding',d:'',src:[69,70],ti:"the organization's own publications",cf:'H'},
+{f:'f_undp',p:'dfl',a:0,l:'Project funding',d:'',src:[69,70],ti:"the organization's own publications",cf:'H'},
+{f:'f_un',p:'unpanel',a:0,l:'UN funding',d:'',src:[18],ti:DEF,cf:'H'},
+{f:'f_un',p:'unesco',a:0,l:'Member-state contributions',d:'',src:[],ti:DEF,cf:'H'},
+{f:'f_un',p:'itu',a:0,l:'Member-state contributions',d:'',src:[],ti:DEF,cf:'H'},
+{f:'f_oecd',p:'oecd',a:0,l:'Member-state contributions',d:'',src:[],ti:DEF,cf:'H'}
+];
+const MEM=F.filter(f=>f.mem).map(f=>f.id);
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=a=>a>=1e6?'$'+(a/1e6).toFixed(a>=1e7?1:2).replace(/\.?0+$/,'')+'M':'$'+Math.round(a/1e3)+'K';
+const Pm={},Fm={};P.forEach(p=>Pm[p.id]=p);F.forEach(f=>Fm[f.id]=f);
+const inE=id=>E.filter(e=>e.p===id), outE=id=>E.filter(e=>e.f===id);
+const named=new Set(E.map(e=>e.p));
+const CFN={H:'High',M:'Medium',L:'Low'};
+const badge=c=>`<span class="badge ${c}">${CFN[c]} confidence</span>`;
+const srcl=a=>a.map(i=>`<a href="${esc(S[i-1])}" target="_blank" rel="noopener">[${i}] ${esc(S[i-1].replace(/^https?:\/\/(www\.)?/,'').split('/')[0])}</a>`).join(', ');
+const mk=p=>`<i class="mk${named.has(p.id)?' f':''}" style="--k:var(${FT[p.ft][1]})"></i>`;
+
+/* hero figures */
+const priv=E.filter(e=>Fm[e.f].t!=='G'), weak=priv.filter(e=>e.cf!=='H');
+$('#figs').innerHTML=[[P.length,'publishers mapped'],[F.length,'funders named'],[P.length-named.size,'publishers with no named funder'],[weak.length+' of '+priv.length,'private funding links resting on an aggregator, a secondary summary or no citation']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+
+const rs=e=>!Pm[e.p].adv;
+const pc=id=>new Set(outE(id).filter(rs).map(e=>e.p)).size;
+const oth=F.filter(f=>f.t!=='G'&&!['f_cg','f_hai','f_mac'].includes(f.id)&&outE(f.id).some(rs));
+const othP=new Set(oth.flatMap(f=>outE(f.id).filter(rs).map(e=>e.p))).size;
+$('#hrows').innerHTML=[['Coefficient Giving',pc('f_cg'),''],['Humanity AI',pc('f_hai'),''],['MacArthur Foundation',pc('f_mac'),'b'],[oth.length+' other private funders, combined',othP,'c']].map(([n,v,c])=>`<div class="hb ${c}"><span>${n}</span><i style="width:${v*10}%"></i><b>${v}</b></div>`).join('');
+
+/* flow diagram */
+const svg=$('#flow'),tip=$('#tip'),fw=$('#fwrap');let filt='all';
+const NS='http://www.w3.org/2000/svg';
+function draw(){
+  const W=svg.clientWidth||900, sm=W<560;
+  const es=E.filter(e=>filt==='all'||Fm[e.f].t===filt);
+  const fset=new Set(es.map(e=>e.f));
+  if(fset.has('f_hai'))MEM.forEach(m=>fset.add(m));
+  const fs=F.filter(f=>fset.has(f.id));
+  const pset=new Set(es.map(e=>e.p));
+  const rowsF=[];['P','C','I','X','G'].forEach(t=>{const g=fs.filter(f=>f.t===t);if(g.length){rowsF.push({h:TY[t][0]});g.forEach(f=>rowsF.push({o:f}));}});
+  const fi={};rowsF.filter(r=>r.o).forEach((r,i)=>fi[r.o.id]=i);
+  const bc=id=>{const x=es.filter(e=>e.p===id).map(e=>fi[e.f]);return x.reduce((a,b)=>a+b,0)/x.length;};
+  const rowsP=[];Object.keys(CL).forEach(k=>{const g=P.filter(p=>p.c===k&&pset.has(p.id)).sort((a,b)=>bc(a.id)-bc(b.id));if(g.length){rowsP.push({h:k+' · '+CL[k][1]});g.forEach(p=>rowsP.push({o:p}));}});
+  const rh=22,hh=30,pad=6;
+  const nat=rs=>rs.reduce((s,r)=>s+(r.h?hh:rh),0);
+  const H=Math.max(nat(rowsF),nat(rowsP))+pad*2;
+  const place=rs=>{const n=rs.filter(r=>r.o).length,nh=rs.length-n,h=Math.min(34,Math.max(rh,(H-pad*2-nh*hh)/n));let y=pad;rs.forEach(r=>{if(r.h){r.y=y+hh-9;y+=hh}else{r.y=y+h/2;r.hgt=h;y+=h}});};
+  place(rowsF);place(rowsP);
+  const labW=Math.min(230,Math.max(118,W*(sm?.36:.27))),x0=labW,x1=W-labW;
+  const fit=(t,px)=>{const m=Math.floor(px/7.3);return t.length>m?t.slice(0,m-1)+'…':t;};
+  const lab=o=>sm&&o.xs?o.xs:o.s;
+  const Y={};rowsF.forEach(r=>r.o&&(Y[r.o.id]=r.y));rowsP.forEach(r=>r.o&&(Y[r.o.id]=r.y));
+  const wd=e=>e.a?Math.min(11,Math.max(1.8,Math.sqrt(e.a/1e6)*1.45)):1.8;
+  const mx=(x0+x1)/2;
+  let h='';
+  const ord=es.map((e,i)=>[e,E.indexOf(e)]).sort((a,b)=>wd(b[0])-wd(a[0]));
+  ord.forEach(([e,i])=>{const d=`M${x0+7},${Y[e.f]} C${mx},${Y[e.f]} ${mx},${Y[e.p]} ${x1-7},${Y[e.p]}`;
+    h+=`<path class="e" data-i="${i}" d="${d}" stroke="var(${TY[Fm[e.f].t][1]})" stroke-width="${wd(e).toFixed(1)}"${e.a?'':' stroke-dasharray="4 3"'} opacity="${e.cf==='L'?.3:.72}"/>`;});
+  ord.forEach(([e,i])=>{h+=`<path class="hit" data-i="${i}" d="M${x0+7},${Y[e.f]} C${mx},${Y[e.f]} ${mx},${Y[e.p]} ${x1-7},${Y[e.p]}"/>`;});
+  const hm=rowsF.filter(r=>r.o&&(r.o.mem||r.o.id==='f_hai'));
+  if(hm.length>1)h+=`<line x1="${x0}" x2="${x0}" y1="${Y.f_hai}" y2="${hm[hm.length-1].y}" stroke="var(--p)" stroke-width="2" opacity=".55"/>`;
+  rowsF.forEach(r=>{if(r.h){h+=`<text class="h" x="${x0+7}" y="${r.y}" text-anchor="end">${esc(fit(r.h,labW))}</text>`;return;}
+    const f=r.o,c=TY[f.t][1];
+    h+=`<g class="nd" data-k="f" data-id="${f.id}" tabindex="0" role="button" aria-label="${esc(f.n)}"><rect x="0" y="${r.y-r.hgt/2}" width="${x0+8}" height="${r.hgt}" fill="transparent"/>`+
+    (f.mem?`<circle cx="${x0}" cy="${r.y}" r="4" fill="var(--bg)" stroke="var(${c})" stroke-width="2"/>`:`<circle cx="${x0}" cy="${r.y}" r="5.5" fill="var(${c})"/>`)+
+    `<text x="${x0-11}" y="${r.y+4.5}" text-anchor="end"${f.mem&&!outE(f.id).length?' class="mu"':''}>${esc(fit(lab(f),labW-16))}</text><title>${esc(f.n)}</title></g>`;});
+  rowsP.forEach(r=>{if(r.h){h+=`<text class="h" x="${x1-7}" y="${r.y}">${esc(fit(r.h,labW))}</text>`;return;}
+    const p=r.o;
+    h+=`<g class="nd" data-k="p" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n)}"><rect x="${x1-8}" y="${r.y-r.hgt/2}" width="${labW+8}" height="${r.hgt}" fill="transparent"/><rect x="${x1-4.5}" y="${r.y-4.5}" width="9" height="9" rx="2" fill="var(--ink)"/><text x="${x1+11}" y="${r.y+4.5}">${esc(fit(lab(p),labW-16))}</text><title>${esc(p.n)}</title></g>`;});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.innerHTML=h;
+}
+const ro=new ResizeObserver(()=>draw());ro.observe(fw);
+function focusOn(k,id){
+  svg.classList.add('dim');
+  const rel=new Set([id]);
+  svg.querySelectorAll('.e').forEach(p=>{const e=E[+p.dataset.i];let on=k==='f'?(e.f===id||(id==='f_hai'&&false)):e.p===id;
+    if(k==='f'&&Fm[id].mem&&e.f==='f_hai')on=true;
+    if(k==='f'&&id==='f_hai'&&e.f==='f_hai')on=true;
+    p.classList.toggle('on',on);if(on){rel.add(e.f);rel.add(e.p);}});
+  if(id==='f_hai'||(Fm[id]&&Fm[id].mem)){rel.add('f_hai');MEM.forEach(m=>rel.add(m));}
+  svg.querySelectorAll('.nd').forEach(g=>g.classList.toggle('on',rel.has(g.dataset.id)));
+}
+function unfocus(){svg.classList.remove('dim');svg.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));}
+svg.addEventListener('mouseover',ev=>{const g=ev.target.closest('.nd');if(g)focusOn(g.dataset.k,g.dataset.id);});
+svg.addEventListener('mouseout',ev=>{const g=ev.target.closest('.nd');if(g&&!g.contains(ev.relatedTarget))unfocus();});
+svg.addEventListener('focusin',ev=>{const g=ev.target.closest('.nd');if(g)focusOn(g.dataset.k,g.dataset.id);});
+svg.addEventListener('focusout',unfocus);
+svg.addEventListener('click',ev=>{const g=ev.target.closest('.nd');if(g){openP(g.dataset.k,g.dataset.id);return;}const hp=ev.target.closest('.hit');if(hp)showTip(ev,+hp.dataset.i);});
+svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.nd');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();openP(g.dataset.k,g.dataset.id);}});
+function showTip(ev,i){const e=E[i],r=fw.getBoundingClientRect();
+  tip.innerHTML=`<b>${esc(Fm[e.f].s)} → ${esc(Pm[e.p].s)}</b>${e.a?esc(money(e.a))+' · ':''}${esc(e.l)}${e.d?' · '+esc(e.d):''}<br>${CFN[e.cf]} confidence · ${esc(e.ti)}`;
+  let x=ev.clientX-r.left+14,y=ev.clientY-r.top+14;if(x>r.width-300)x=Math.max(0,ev.clientX-r.left-310);
+  tip.style.left=x+'px';tip.style.top=y+'px';tip.style.opacity=1;
+  svg.querySelectorAll('.e').forEach(p=>p.classList.toggle('on',+p.dataset.i===i));svg.classList.add('dim');}
+svg.addEventListener('mousemove',ev=>{const hp=ev.target.closest('.hit');if(hp)showTip(ev,+hp.dataset.i);});
+svg.addEventListener('mouseleave',()=>{tip.style.opacity=0;unfocus();});
+svg.addEventListener('mouseout',ev=>{if(ev.target.closest('.hit')){tip.style.opacity=0;if(!ev.relatedTarget||!ev.relatedTarget.closest||!ev.relatedTarget.closest('.nd'))unfocus();}});
+$('#ffilt').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;filt=b.dataset.t;$('#ffilt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));tip.style.opacity=0;draw();});
+
+/* political networks */
+const PN=[
+{c:'A',n:'Leading the Future network',id:'ltf',ids:['ltf','thinkbig','amission','buildai'],fig:'$50.1M',k:'raised by the main super PAC in 2025 (FEC); more than $125M announced for the midterms',who:'Andreessen Horowitz, Greg and Anna Brockman ($25M in 2025), Joe Lonsdale, Ron Conway, Perplexity.',note:'Think Big backs Democrats and American Mission backs Republicans. Think Big spent more than $8M against Alex Bores, who lost the NY-12 primary in June 2026.',src:[101,102,103,113]},
+{c:'A',n:'Meta network',id:'atep',ids:['atep','forge','mot','metac'],fig:'About $65M',k:'expected midterm spending, mostly on state races (reported Feb 2026)',who:'Meta; a reported $45M went to the American Technology Excellence Project.',note:'Forge the Future backs Republicans and Making Our Tomorrow backs Democrats; a separate committee works in California state races.',src:[101,105,111,112]},
+{c:'A',n:'Innovation Council Action',id:'ica',ids:['ica'],fig:'$100M+',k:'planned spending (Mar 2026)',who:'Not disclosed; it is a nonprofit that does not report donors.',note:'Led by Taylor Budowich. Scores lawmakers on support for the administration\'s AI agenda.',src:[105]},
+{c:'B',n:'Public First network',id:'pf',ids:['pf','dov','jad'],fig:'$80M',k:'raised, according to its organizers (Jun 2026)',who:'Anthropic ($20M to the nonprofit, not for election use), Dario Amodei ($1M), and more than $2.6M from employees of Anthropic, OpenAI and Google DeepMind.',note:'Founded by former Representatives Brad Carson and Chris Stewart. Defending Our Values backs Republicans and Jobs and Democracy backs Democrats.',src:[101,106,107,87]},
+{c:'B',n:'Guardrails Alliance',id:'guardrails',ids:['guardrails'],fig:'$11.7M',k:'raised across its super PAC and 501(c)(4) (Oct 2026)',who:'Tech workers, labour unions and parents; more than $215K from current and former OpenAI employees.',note:'Launched June 2026. In December 2026 it bought $600K of ads pressing incoming House Democrats on AI regulation.',src:[104,108,109,115]},
+{c:'B',n:'Tomorrow Together PAC',id:'tomorrow',ids:['tomorrow'],fig:'$10M+',k:'raised, self-reported (Sep 2026)',who:'Democratic party donors and AI-safety advocates.',note:'Aims to get Democrats to adopt AI regulation as their issue.',src:[106]},
+{c:'B',n:'You Can Push Back',id:'ycpb',ids:['ycpb'],fig:'$3.5M',k:'from one donor',who:'Chris Larsen.',note:'Backed Alex Bores in NY-12.',src:[116,117]},
+{c:'B',n:'Dream NYC',id:'dreamnyc',ids:['dreamnyc'],fig:'Not found',k:'total not reported in sources reviewed',who:'Individual donors, including AI-safety-aligned tech employees.',note:'Race-specific super PAC that backed Alex Bores in NY-12.',src:[117,118]},
+{c:'B',n:'Alliance for a Better Future',id:'abf',ids:['abf'],fig:'Eight figures',k:'planned 2026 campaign',who:'Not disclosed.',note:'Social-conservative coalition focused on protections for minors; members include Heritage, American Compass and IFS.',src:[89,47]}
+];
+const CAMP={A:['Favour one national standard and lighter rules','Mostly funded by AI investors, executives and companies.'],B:['Favour stronger AI safeguards','Funded by an AI developer, its executives, tech workers and political donors.']};
+$('#camps').innerHTML=['A','B'].map(c=>`<div><h3>${CAMP[c][0]}</h3><p>${CAMP[c][1]}</p>`+PN.filter(x=>x.c===c).map(x=>`<div class="pn"><div class="hd"><button data-id="${x.id}">${esc(x.n)}</button><div class="fig"><b>${esc(x.fig)}</b><span>${esc(x.k)}</span></div></div><p><b>Funders:</b> ${esc(x.who)}</p><p>${esc(x.note)}</p><div class="chips">${x.ids.map(i=>`<button class="chip" data-id="${i}">${mk(Pm[i])}${esc(Pm[i].s)}</button>`).join('')}</div><p class="s">${srcl(x.src)}</p></div>`).join('')+'</div>').join('');
+{const T=[['Research funders',[['f','f_cg','Coefficient Giving','$1.19B','total 2026 giving across all causes, not only AI policy (Trace aggregator estimate)'],['f','f_hai','Humanity AI','$500M','five-year pooled commitment; about $8M granted in May 2026, plus a $10M open call'],['f','f_mac','MacArthur Foundation','$4M','disclosed 2025 grants in this map (AI Now, Brookings), apart from co-chairing Humanity AI']]],...['A','B'].map(c=>[CAMP[c][0],PN.filter(x=>x.c===c).map(x=>['p',x.id,x.n,x.fig,x.k])])];
+$('#tops').innerHTML=T.map(([h,r])=>`<div><h3>${esc(h)}</h3>`+r.map(([k,id,n,f,d])=>`<div class="tr"><button data-k="${k}" data-id="${id}">${esc(n)}</button><b>${esc(f)}</b><span>${esc(d)}</span></div>`).join('')+'</div>').join('');
+$('#tops').addEventListener('click',ev=>{const b=ev.target.closest('button[data-id]');if(b)openP(b.dataset.k,b.dataset.id);});}
+$('#camps').addEventListener('click',ev=>{const b=ev.target.closest('button[data-id]');if(b)openP('p',b.dataset.id);});
+$('#pctx').innerHTML=`AI-safety-aligned groups and donors had spent about $48M by mid-October 2026, according to Axios ${srcl([104])}. The Leading the Future and Public First networks together spent $50.7M in primaries, and The Intercept found that only 5% of AI super PACs' direct spending had gone to contested general-election races ${srcl([102])}.`;
+
+/* publisher map */
+const lgh=Object.entries(FT).map(([k,[n,v]])=>`<span><i class="mk f" style="--k:var(${v})"></i>${n}</span>`).join('');
+$('#lg1').innerHTML=lgh+`<span><i class="mk" style="--k:var(--mute)"></i>Outline: no funder named</span>`;
+$('#lg2').innerHTML=lgh;
+$('#clusters').innerHTML=Object.entries(CL).map(([k,[n,,d]])=>{const g=P.filter(p=>p.c===k);
+  return `<section class="cl"><h3>${k} · ${esc(n)}<span>${g.length}</span></h3><p>${esc(d)}</p><div class="chips">${g.map(p=>`<button class="chip" data-id="${p.id}" aria-label="${esc(p.n)}">${mk(p)}${esc(p.s)}</button>`).join('')}</div></section>`;}).join('');
+let tf='all';
+$('#tfilt').innerHTML=`<button data-t="all" aria-pressed="true">All types</button>`+Object.entries(FT).map(([k,[n,v]])=>`<button data-t="${k}" aria-pressed="false"><i class="dot" style="--k:var(${v})"></i>${n.split(',')[0].split(' &')[0]}</button>`).join('');
+function filterP(){const q=$('#q').value.trim().toLowerCase(),nm=$('#named').checked,ad=$('#adv').checked;let c=0;
+  document.querySelectorAll('.chip').forEach(b=>{const p=Pm[b.dataset.id];
+    const ok=(tf==='all'||p.ft===tf)&&(!nm||named.has(p.id))&&(!ad||p.adv)&&(!q||[p.n,p.s,p.loc,p.sig,p.fu,p.ty].join(' ').toLowerCase().includes(q));
+    b.classList.toggle('off',!ok);if(ok)c++;});
+  $('#cnt').textContent=`Showing ${c} of ${P.length}`;}
+$('#tfilt').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;tf=b.dataset.t;$('#tfilt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));filterP();});
+['q','named','adv'].forEach(i=>$('#'+i).addEventListener('input',filterP));
+$('#clusters').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(b)openP('p',b.dataset.id);});
+filterP();
+$('#ptab').innerHTML='<thead><tr><th>Publisher</th><th>Cluster</th><th>Based in</th><th>Funding type</th><th>Named funders</th><th>Confidence</th></tr></thead><tbody>'+P.map(p=>`<tr><td>${esc(p.n)}${p.adv?' (advocacy)':''}</td><td>${p.c} · ${esc(CL[p.c][1])}</td><td>${esc(p.loc)}</td><td>${esc(FT[p.ft][0])}</td><td>${esc(inE(p.id).map(e=>Fm[e.f].s).join(', ')||'None named')}</td><td>${CFN[p.cf]}</td></tr>`).join('')+'</tbody>';
+
+/* bars */
+const order=['P','M','C','G','N'];
+const barRow=(lbl,g,cls)=>{const n=g.length,nm=g.filter(p=>named.has(p.id)).length;
+  return `<div class="br ${cls||''}"><div class="l">${lbl} <span style="color:var(--mute)">· ${n}</span></div><div class="t">${order.map(t=>{const k=g.filter(p=>p.ft===t).length;if(!k)return'';const w=k/n*100;return `<span style="--k:var(${FT[t][1]});width:${w}%" title="${esc(FT[t][0])}: ${k}">${w>=9?k:''}</span>`;}).join('')}</div><div class="r">${nm} named</div></div>`;};
+$('#bars').innerHTML=Object.entries(CL).map(([k,[n,s]])=>barRow(`<b>${k}</b> ${esc(s)}`,P.filter(p=>p.c===k))).join('')+barRow('<b>All publishers</b>',P,'all');
+
+{const o=P.filter(p=>p.c!=='H'),k=o.filter(p=>named.has(p.id)).length;$('#mixh').textContent=`Outside government bodies, ${k} of ${o.length} publishers have a named funder`;}
+/* funders list */
+const chip=e=>`<button class="chip" data-id="${e.p}">${mk(Pm[e.p])}${esc(Pm[e.p].s)}${e.a?' · '+money(e.a):''}</button>`;
+const frow=f=>{const o=outE(f.id),sum=o.reduce((s,e)=>s+(e.a||0),0),nd=o.filter(e=>e.a).length;
+  return `<div class="fr"><div><button class="nm" data-f="${f.id}">${esc(f.n)}</button><small>${o.length} publisher${o.length>1?'s':''}${f.chair?' · Humanity AI co-chair':''}</small></div><div class="gr"><div class="chips">${o.map(chip).join('')}</div></div><div class="am">${sum?`<b>${money(sum)}</b><span>disclosed, ${nd} of ${o.length} link${o.length>1?'s':''}</span>`:'<span>Amounts not disclosed</span>'}</div></div>`;};
+const memrow=()=>`<div class="fr"><div><b>Humanity AI member foundations</b><small>${MEM.length} funders pooling money in Humanity AI</small></div><div class="gr"><div class="chips">${MEM.map(m=>`<button class="chip" data-f="${m}">${esc(Fm[m].s)}${Fm[m].chair?' (co-chair)':''}</button>`).join('')}</div></div><div class="am"><span>Contributions not disclosed</span></div></div>`;
+$('#flist').innerHTML=['P','C','I','X','G'].map(t=>`<div class="fg"><h3><i class="dot" style="--k:var(${TY[t][1]})"></i>${TY[t][0]}</h3>`+F.filter(f=>f.t===t&&(!f.mem||outE(f.id).length)).map(f=>frow(f)+(f.id==='f_hai'?memrow():'')).join('')+'</div>').join('');
+$('#flist').addEventListener('click',ev=>{const c=ev.target.closest('.chip');if(c){c.dataset.f?openP('f',c.dataset.f):openP('p',c.dataset.id);return;}const n=ev.target.closest('.nm');if(n)openP('f',n.dataset.f);});
+$('#srcs').innerHTML=S.map(u=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(decodeURI(u).replace(/^https?:\/\/(www\.)?/,''))}</a></li>`).join('');
+
+/* panel */
+const panel=$('#panel'),pb=$('#pbody');let last=null;
+function linkRow(e,side){const o=side==='f'?Fm[e.f]:Pm[e.p];
+  return `<li><button class="lk" data-k="${side}" data-id="${side==='f'?e.f:e.p}">${esc(o.s)}</button>: ${e.a?'<b>'+esc(money(e.a))+'</b> · ':''}${esc(e.l)}${e.d?' · '+esc(e.d):''} ${badge(e.cf)}<br><span class="s">${esc(e.ti)}${e.src.length?' · '+srcl(e.src):''}</span></li>`;}
+function openP(k,id){
+  last=last||document.activeElement;
+  if(k==='p'){const p=Pm[id],ie=inE(id),ln=p.ln?p.ln.split(' ').map(x=>LN[x]):[];
+    pb.innerHTML=`<p class="meta">${p.c} · ${esc(CL[p.c][0])}</p><h3>${esc(p.n)}</h3><p class="meta">${esc(p.loc)} · ${esc(p.ty)}${p.adv?' · advocacy, not research':''}</p>
+    <h4>Funding</h4><p>${mk(p)} <b>${esc(FT[p.ft][0])}</b></p><p>${esc(p.fu)}</p>
+    ${ie.length?`<h4>Named funders in this map</h4><ul>${ie.map(e=>linkRow(e,'f')).join('')}</ul>`:`<p class="s">The source report names no funder for this organization.</p>`}
+    ${p.id==='anthropic'?`<h4>Funds in this map</h4><ul>${outE('f_anth').map(e=>linkRow(e,'p')).join('')}</ul>`:''}
+    <h4>Signature 2025–26 work</h4><p>${esc(p.sig)}</p>
+    <h4>Key lines of effort</h4>${ln.length?`<ul>${ln.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="s">Not specified in the source report.</p>'}
+    <h4>Profile confidence (source report)</h4><p>${badge(p.cf)}</p>
+    ${p.src.length?`<h4>Sources</h4><p class="s">${srcl(p.src)}</p>`:'<p class="s">No sources cited for this entry in the source report.</p>'}`;}
+  else{const f=Fm[id],o=outE(id);
+    const mem=id==='f_hai'?`<h4>Member foundations</h4><ul>${MEM.map(m=>`<li><button class="lk" data-k="f" data-id="${m}">${esc(Fm[m].n)}</button>${Fm[m].chair?' (co-chair)':''}</li>`).join('')}</ul>`:'';
+    pb.innerHTML=`<p class="meta">Funder · ${esc(TY[f.t][0])}</p><h3>${esc(f.n)}</h3><p>${esc(f.note)}</p>
+    ${f.mem?`<p><button class="lk" data-k="f" data-id="f_hai">Humanity AI</button> member${f.chair?' and co-chair':''}; its contribution to the pool is not disclosed.</p>`:''}
+    ${f.pub?`<p>Also a publisher: <button class="lk" data-k="p" data-id="${f.pub}">${esc(Pm[f.pub].s)} profile</button></p>`:''}
+    ${mem}
+    ${o.length?`<h4>Funds in this map</h4><ul>${o.map(e=>linkRow(e,'p')).join('')}</ul>`:''}
+    ${f.src.length?`<h4>Sources</h4><p class="s">${srcl(f.src)}</p>`:''}`;}
+  panel.hidden=false;panel.scrollTop=0;$('#close').focus();
+}
+function closeP(){panel.hidden=true;if(last&&last.focus)last.focus();last=null;}
+$('#close').addEventListener('click',closeP);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!panel.hidden)closeP();});
+pb.addEventListener('click',ev=>{const b=ev.target.closest('.lk');if(b)openP(b.dataset.k,b.dataset.id);});
+}
+</script>
+</body>
+</html>
