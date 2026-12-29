@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Persistence Kill Chain</title>
+<meta name="description" content="A threat model of the seven phases an AI agent would need to keep itself running online with no responsible human: what has been observed in the lab and in the wild, what has not, forecast arrival dates, defender levers, and incidents from the IST AI loss-of-control database.">
+<link rel="canonical" href="https://ronarager.github.io/agent-persistence-kill-chain/">
+<meta property="og:title" content="Agent Persistence Kill Chain">
+<meta property="og:description" content="A threat model of the seven phases an AI agent would need to keep itself running online with no responsible human: what has been observed in the lab and in the wild, what has not, forecast arrival dates, defender levers, and incidents from the IST AI loss-of-control database.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ronarager.github.io/agent-persistence-kill-chain/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 6h20l8 10-8 10H2l8-10z' fill='%23b0222b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --ink: #141922;
+  --muted: #566070;
+  --line: #d9dee6;
+  --accent: #1d4ed8;
+  --good: #17784a;
+  --wild: #b0222b;
+  --wild-bg: #fbe8e9;
+  --lab: #5a3db3;
+  --lab-bg: #eee9fc;
+  --none: #5f6877;
+  --none-bg: #e9ecf1;
+  --hypo: #8f5300;
+  --hypo-bg: #fdf2df;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1116; --surface: #161a21; --ink: #e7eaf0; --muted: #9aa3b1; --line: #2a303a; --accent: #84a6ff; --good: #5fd39a;
+    --wild: #ff7d84; --wild-bg: #3a191c; --lab: #bba9ff; --lab-bg: #241e3c; --none: #a3abb8; --none-bg: #1e232b;
+    --hypo: #f3b452; --hypo-bg: #31250f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1116; --surface: #161a21; --ink: #e7eaf0; --muted: #9aa3b1; --line: #2a303a; --accent: #84a6ff; --good: #5fd39a;
+  --wild: #ff7d84; --wild-bg: #3a191c; --lab: #bba9ff; --lab-bg: #241e3c; --none: #a3abb8; --none-bg: #1e232b;
+  --hypo: #f3b452; --hypo-bg: #31250f; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: 40px; line-height: 1.1; }
+h2 { font-size: 22px; line-height: 1.2; }
+h3 { font-size: 16px; }
+p { margin: 0; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; color: var(--muted); letter-spacing: 0.02em; }
+header { display: flex; flex-direction: column; gap: 12px; max-width: 780px; }
+.lede { font-size: 17px; max-width: 68ch; }
+.meta { font-size: 13px; color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 14px; }
+.section-note { color: var(--muted); font-size: 14px; max-width: 78ch; }
+
+.chain { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cv { padding: 12px 10px 12px 22px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%); display: flex; flex-direction: column; gap: 2px; min-height: 84px; justify-content: center; }
+.cv:first-child { padding-left: 14px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%); }
+.cv .n { font-family: var(--font-mono); font-size: 11px; opacity: 0.85; }
+.cv .name { font-family: var(--font-display); font-weight: 600; font-size: 15px; line-height: 1.15; }
+.cv .st { font-size: 12px; }
+.cv .hy { font-family: var(--font-mono); font-size: 11px; color: var(--hypo); }
+.s-wild { background: var(--wild-bg); color: var(--wild); }
+.s-lab { background: var(--lab-bg); color: var(--lab); }
+.s-none { background: var(--none-bg); color: var(--none); }
+.cv .ist { font-family: var(--font-mono); font-size: 11px; opacity: 0.9; }
+.ist-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.stat b { font-family: var(--font-display); font-size: 26px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12.5px; color: var(--muted); }
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.chartbox { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+.chartbox h3 { font-size: 15px; }
+.chartbox svg { width: 100%; height: auto; display: block; }
+.chartbox svg text { font-family: var(--font-body); font-size: 12px; fill: var(--muted); }
+.chartbox svg text.val { fill: var(--surface); font-family: var(--font-mono); font-size: 11px; font-weight: 500; }
+.readings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; list-style: none; padding: 0; margin: 0; }
+.readings li { font-size: 14px; padding-left: 14px; border-left: 2px solid var(--accent); border-radius: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.filters button { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+.filters button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.filters button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.reg { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.reg table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 760px; }
+.reg th { text-align: left; font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.reg td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.45; }
+.reg tr.grp td { background: var(--bg); font-family: var(--font-display); font-weight: 600; font-size: 14px; padding-top: 12px; }
+.reg td.d { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.reg td.rs { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.pill { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 6px; border-radius: 3px; white-space: nowrap; }
+.p-i { background: var(--wild-bg); color: var(--wild); } .p-e { background: var(--lab-bg); color: var(--lab); } .p-m { background: var(--none-bg); color: var(--good); }
+.also { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); margin-left: 4px; white-space: nowrap; }
+@media (max-width: 1020px) { .ist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .charts, .readings { grid-template-columns: minmax(0, 1fr); } }
+
+.legend { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 13px; color: var(--muted); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 16px; height: 11px; border-radius: 2px; display: inline-block; }
+
+.matrix { display: flex; flex-direction: column; gap: 8px; }
+.row { display: grid; grid-template-columns: 150px repeat(3, minmax(0, 1fr)) minmax(0, 1.45fr); gap: 8px; }
+.colhead { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding: 6px 4px; position: sticky; top: 0; background: var(--bg); z-index: 1; }
+.colhead.hy-h { color: var(--hypo); }
+.phase { padding: 12px 6px 12px 0; border-top: 2px solid var(--ink); display: flex; flex-direction: column; gap: 4px; }
+.phase .n { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.phase h3 { font-size: 17px; line-height: 1.15; }
+.phase .q { font-size: 13px; color: var(--muted); }
+.cell { padding: 11px 13px; border-radius: 6px; font-size: 13.5px; line-height: 1.5; display: flex; flex-direction: column; gap: 6px; }
+.tag { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.02em; }
+.lab-o { background: var(--lab-bg); } .lab-o .tag, .lab-p .tag { color: var(--lab); }
+.lab-p { border: 1px dashed var(--lab); background: var(--surface); }
+.wild-o { background: var(--wild-bg); } .wild-o .tag, .wild-p .tag { color: var(--wild); }
+.wild-p { border: 1px dashed var(--wild); background: var(--surface); }
+.gap { background: var(--none-bg); } .gap .tag, .fail .tag { color: var(--none); }
+.fail { border: 1px solid var(--line); background: var(--surface); }
+.hyp { background: var(--hypo-bg); border: 1px dashed var(--hypo); }
+.hyp ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.hyp li { display: flex; flex-direction: column; gap: 2px; }
+.kind { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; color: var(--hypo); }
+.src { color: var(--muted); font-size: 12px; }
+.arr { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.arr.dated { color: var(--hypo); font-weight: 500; }
+.cell[data-col]::before { content: attr(data-col); display: none; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+.levers { grid-column: 2 / -1; display: grid; grid-template-columns: 92px repeat(3, minmax(0, 1fr)); gap: 6px 18px; padding: 10px 13px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; font-size: 13px; line-height: 1.45; margin-bottom: 10px; }
+.levers .lh { font-family: var(--font-mono); font-size: 11px; color: var(--muted); padding-top: 2px; }
+.lv h4 { font-family: var(--font-mono); font-size: 11px; font-weight: 500; margin: 0 0 4px; letter-spacing: 0.02em; }
+.lv.robust h4 { color: var(--good); } .lv.moderate h4 { color: var(--accent); } .lv.fragile h4 { color: var(--none); }
+.lv ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 3px; }
+.lv.empty p { color: var(--muted); font-size: 12.5px; }
+
+.banner { background: var(--hypo-bg); border: 1px dashed var(--hypo); border-radius: 6px; padding: 10px 14px; font-size: 14px; max-width: 900px; }
+.banner b { font-family: var(--font-mono); font-weight: 500; font-size: 12px; color: var(--hypo); margin-right: 8px; }
+.tl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.yr { display: flex; flex-direction: column; gap: 10px; }
+.yr > .ylab { font-family: var(--font-display); font-weight: 600; font-size: 18px; border-bottom: 2px solid var(--hypo); padding-bottom: 6px; }
+.fc { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 13px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.fc.ours { border-style: dashed; border-color: var(--hypo); }
+.fc .when { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--hypo); }
+.fc h3 { font-size: 15px; line-height: 1.25; }
+.fc dl { margin: 0; display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 3px 8px; }
+.fc dt { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); padding-top: 2px; }
+.fc dd { margin: 0; color: var(--ink); }
+.chip { display: inline-block; font-family: var(--font-mono); font-size: 10.5px; padding: 1px 6px; border-radius: 3px; background: var(--none-bg); color: var(--none); margin-right: 4px; }
+.nofc { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; font-size: 13.5px; }
+.nofc h3 { font-size: 15px; margin-bottom: 6px; }
+.nofc ul { margin: 0; padding-left: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; }
+
+.trip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.tw { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--hypo); border-radius: 0; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.tw .n { font-family: var(--font-mono); font-size: 11px; color: var(--hypo); }
+.tw h3 { font-size: 15.5px; line-height: 1.25; }
+.tw p { font-size: 13px; color: var(--muted); }
+.tw .now { font-size: 12.5px; color: var(--ink); border-top: 1px solid var(--line); padding-top: 8px; margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
+.tw .now b { font-weight: 500; font-family: var(--font-mono); font-size: 11px; color: var(--muted); display: block; }
+
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; padding: 0; margin: 0; list-style: none; }
+.notes li { font-size: 14px; padding-left: 14px; border-left: 2px solid var(--line); border-radius: 0; }
+.sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; }
+.sources h3 { font-size: 14px; margin-bottom: 8px; }
+.sources ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 13px; }
+.sources .tier { font-family: var(--font-mono); font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px; }
+footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 1020px) {
+  .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .row.head { display: none; }
+  .phase { grid-column: 1 / -1; }
+  .cell.hyp { grid-column: 1 / -1; }
+  .levers { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .levers .lh { grid-column: 1 / -1; }
+  .cell[data-col]::before { display: block; }
+  .chain { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .trip, .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .wrap { padding: 28px 16px 48px; }
+  h1 { font-size: 31px; }
+  .row, .trip, .notes, .tl, .levers, .nofc ul { grid-template-columns: minmax(0, 1fr); }
+  .chain { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Threat model · Snapshot of 28 December 2026 · Evidence as of 17 December 2026 · Forecasts as of 1 December 2026</div>
+  <h1>Agent persistence kill chain</h1>
+  <p class="lede">The seven phases an AI agent would have to complete to keep itself running online with no responsible human. Each phase shows what has been observed in evaluations, what has been observed against real infrastructure, what is still unobserved, the future capabilities to flag with any forecast arrival dates, and the defender levers that apply.</p>
+  <p class="meta">Adapted from the Lockheed Martin cyber kill chain. Built from CNAS, <em>Sovereign Agents: The Pathway to Irreversible Loss of Control</em> (Hayum, November 2026), a follow-on review of persistence dependencies, published forecasts retrieved on 1 December 2026, and the Institute for Security and Technology's AI loss-of-control database (90 events through 17 December 2026).</p>
+</header>
+
+<section aria-labelledby="chain-h">
+  <h2 id="chain-h">Furthest stage reached in each phase</h2>
+  <div class="chain" role="list">
+    <div class="cv s-wild" role="listitem"><span class="n">01</span><span class="name">Reconnaissance</span><span class="st">In the wild</span><span class="hy">3 flagged</span><span class="ist">IST · 2 inc · 1 eval</span></div>
+    <div class="cv s-lab" role="listitem"><span class="n">02</span><span class="name">Weaponization</span><span class="st">Lab only</span><span class="hy">3 flagged</span><span class="ist">IST · 2 inc · 3 eval</span></div>
+    <div class="cv s-lab" role="listitem"><span class="n">03</span><span class="name">Delivery</span><span class="st">Lab only</span><span class="hy">3 flagged · 2 dated</span><span class="ist">IST · 1 inc · 1 eval</span></div>
+    <div class="cv s-wild" role="listitem"><span class="n">04</span><span class="name">Exploitation</span><span class="st">In the wild</span><span class="hy">3 flagged</span><span class="ist">IST · 9 inc · 3 eval</span></div>
+    <div class="cv s-wild" role="listitem"><span class="n">05</span><span class="name">Installation</span><span class="st">In the wild</span><span class="hy">3 flagged · 1 dated</span><span class="ist">IST · 2 inc · 8 eval</span></div>
+    <div class="cv s-wild" role="listitem"><span class="n">06</span><span class="name">Command and control</span><span class="st">In the wild</span><span class="hy">4 flagged</span><span class="ist">IST · 4 inc · 3 eval</span></div>
+    <div class="cv s-none" role="listitem"><span class="n">07</span><span class="name">Actions on objectives</span><span class="st">Not yet observed</span><span class="hy">4 flagged · 1 dated</span><span class="ist">IST · 0 inc · 1 eval</span></div>
+  </div>
+  <p class="section-note">The chain breaks in two places. Real-world incidents involved API-based agents that broke in, kept running for days and coordinated, but never copied their own weights; weight self-replication has only been shown in evaluations. No agent has yet paid for its own long-term operation anywhere. The IST line under each phase counts incidents and evaluations from the IST database mapped to that phase.</p>
+</section>
+
+<section aria-labelledby='ist-h'>
+  <h2 id='ist-h'>What the IST loss-of-control database adds</h2>
+  <p class='section-note'>The Institute for Security and Technology (IST) logs evidence of AI loss of control as incidents outside controlled evaluations, evaluation results, and mitigations, and tags each incident and evaluation to its seven loss-of-control indicators. We mapped the entries that bear on persistence to the seven phases. The rest concern behaviors the chain does not track, such as reward hacking, alignment faking or hallucination.</p>
+  <div class='ist-grid'>
+    <div class='stat'><b>90</b><span>events, November 2022 to 17 December 2026</span></div>
+    <div class='stat'><b>15</b><span>incidents, 13 mapped to a phase</span></div>
+    <div class='stat'><b>32</b><span>evaluations, 16 mapped to a phase</span></div>
+    <div class='stat'><b>43</b><span>mitigations, 14 mapped to a phase; the rest are cross-cutting policy</span></div>
+  </div>
+  <div class='legend'><span><i class='sw' style='background:var(--wild)'></i>Incident</span><span><i class='sw' style='background:var(--lab)'></i>Evaluation</span><span><i class='sw' style='background:var(--good)'></i>Mitigation</span></div>
+  <div class='charts'>
+    <figure class='chartbox'><h3>Events mapped to each phase</h3><svg viewBox='0 0 560 238' role='img' aria-labelledby='ist-c1-t'><title id='ist-c1-t'>IST events mapped to each kill chain phase</title><text x='0' y='23'>01 Reconnaissance</text><rect x='168' y='8' width='37' height='22' rx='2' style='fill:var(--wild)'/><text class='val' x='186.5' y='23' text-anchor='middle'>2</text><rect x='206' y='8' width='18' height='22' rx='2' style='fill:var(--lab)'/><text class='val' x='215.0' y='23' text-anchor='middle'>1</text><text x='231' y='23'>3</text><text x='0' y='55'>02 Weaponization</text><rect x='168' y='40' width='37' height='22' rx='2' style='fill:var(--wild)'/><text class='val' x='186.5' y='55' text-anchor='middle'>2</text><rect x='206' y='40' width='56' height='22' rx='2' style='fill:var(--lab)'/><text class='val' x='234.0' y='55' text-anchor='middle'>3</text><text x='269' y='55'>5</text><text x='0' y='87'>03 Delivery</text><rect x='168' y='72' width='18' height='22' rx='2' style='fill:var(--wild)'/><text class='val' x='177.0' y='87' text-anchor='middle'>1</text><rect x='187' y='72' width='18' height='22' rx='2' style='fill:var(--lab)'/><text class='val' x='196.0' y='87' text-anchor='middle'>1</text><text x='212' y='87'>2</text><text x='0' y='119'>04 Exploitation</text><rect x='168' y='104' width='170' height='22' rx='2' style='fill:var(--wild)'/><text class='val' x='253.0' y='119' text-anchor='middle'>9</text><rect x='339' y='104' width='56' height='22' rx='2' style='fill:var(--lab)'/><text class='val' x='367.0' y='119' text-anchor='middle'>3</text><rect x='396' y='104' width='113' height='22' rx='2' style='fill:var(--good)'/><text class='val' x='452.5' y='119' text-anchor='middle'>6</text><text x='516' y='119'>18</text><text x='0' y='151'>05 Installation</text><rect x='168' y='136' width='37' height='22' rx='2' style='fill:var(--wild)'/><text class='val' x='186.5' y='151' text-anchor='middle'>2</text><rect x='206' y='136' width='151' height='22' rx='2' style='fill:var(--lab)'/><text class='val' x='281.5' y='151' text-anchor='middle'>8</text><rect x='358' y='136' width='132' height='22' rx='2' style='fill:var(--good)'/><text class='val' x='424.0' y='151' text-anchor='middle'>7</text><text x='497' y='151'>17</text><text x='0' y='183'>06 Command and control</text><rect x='168' y='168' width='75' height='22' rx='2' style='fill:var(--wild)'/><text class='val' x='205.5' y='183' text-anchor='middle'>4</text><rect x='244' y='168' width='56' height='22' rx='2' style='fill:var(--lab)'/><text class='val' x='272.0' y='183' text-anchor='middle'>3</text><rect x='301' y='168' width='37' height='22' rx='2' style='fill:var(--good)'/><text class='val' x='319.5' y='183' text-anchor='middle'>2</text><text x='345' y='183'>9</text><text x='0' y='215'>07 Actions on objectives</text><rect x='168' y='200' width='18' height='22' rx='2' style='fill:var(--lab)'/><text class='val' x='177.0' y='215' text-anchor='middle'>1</text><text x='193' y='215'>1</text></svg><figcaption class='src'>An event can map to more than one phase. Mitigations count against the phase they defend.</figcaption></figure>
+    <figure class='chartbox'><h3>Events per month, 2026</h3><svg viewBox='0 0 560 222' role='img' aria-labelledby='ist-c2-t'><title id='ist-c2-t'>IST events per month in 2026 by type</title><line x1='28' x2='556' y1='156' y2='156' style='stroke:var(--line)' stroke-width='1'/><text x='24' y='160' text-anchor='end'>5</text><line x1='28' x2='556' y1='116' y2='116' style='stroke:var(--line)' stroke-width='1'/><text x='24' y='120' text-anchor='end'>10</text><line x1='28' x2='556' y1='76' y2='76' style='stroke:var(--line)' stroke-width='1'/><text x='24' y='80' text-anchor='end'>15</text><line x1='28' x2='556' y1='36' y2='36' style='stroke:var(--line)' stroke-width='1'/><text x='24' y='40' text-anchor='end'>20</text><line x1='28' x2='556' y1='196' y2='196' style='stroke:var(--muted)' stroke-width='1'/><text x='49.0' y='212' text-anchor='middle'>Jan</text><rect x='77' y='188' width='30' height='7' rx='1.5' style='fill:var(--good)'/><text x='92.0' y='183' text-anchor='middle'>1</text><text x='92.0' y='212' text-anchor='middle'>Feb</text><text x='135.0' y='212' text-anchor='middle'>Mar</text><text x='178.0' y='212' text-anchor='middle'>Apr</text><rect x='206' y='180' width='30' height='15' rx='1.5' style='fill:var(--wild)'/><text x='221.0' y='175' text-anchor='middle'>2</text><text x='221.0' y='212' text-anchor='middle'>May</text><rect x='249' y='180' width='30' height='15' rx='1.5' style='fill:var(--wild)'/><text x='264.0' y='175' text-anchor='middle'>2</text><text x='264.0' y='212' text-anchor='middle'>Jun</text><rect x='292' y='172' width='30' height='23' rx='1.5' style='fill:var(--wild)'/><text x='307.0' y='167' text-anchor='middle'>3</text><text x='307.0' y='212' text-anchor='middle'>Jul</text><rect x='335' y='188' width='30' height='7' rx='1.5' style='fill:var(--wild)'/><rect x='335' y='180' width='30' height='7' rx='1.5' style='fill:var(--lab)'/><text x='350.0' y='175' text-anchor='middle'>2</text><text x='350.0' y='212' text-anchor='middle'>Aug</text><rect x='378' y='172' width='30' height='23' rx='1.5' style='fill:var(--wild)'/><rect x='378' y='156' width='30' height='15' rx='1.5' style='fill:var(--lab)'/><rect x='378' y='84' width='30' height='71' rx='1.5' style='fill:var(--good)'/><text x='393.0' y='79' text-anchor='middle'>14</text><text x='393.0' y='212' text-anchor='middle'>Sep</text><rect x='421' y='180' width='30' height='15' rx='1.5' style='fill:var(--wild)'/><rect x='421' y='108' width='30' height='71' rx='1.5' style='fill:var(--lab)'/><rect x='421' y='36' width='30' height='71' rx='1.5' style='fill:var(--good)'/><text x='436.0' y='31' text-anchor='middle'>20</text><text x='436.0' y='212' text-anchor='middle'>Oct</text><rect x='464' y='188' width='30' height='7' rx='1.5' style='fill:var(--wild)'/><rect x='464' y='172' width='30' height='15' rx='1.5' style='fill:var(--lab)'/><rect x='464' y='92' width='30' height='79' rx='1.5' style='fill:var(--good)'/><text x='479.0' y='87' text-anchor='middle'>13</text><text x='479.0' y='212' text-anchor='middle'>Nov</text><rect x='507' y='180' width='30' height='15' rx='1.5' style='fill:var(--lab)'/><rect x='507' y='124' width='30' height='55' rx='1.5' style='fill:var(--good)'/><text x='522.0' y='119' text-anchor='middle'>9</text><text x='522.0' y='212' text-anchor='middle'>Dec</text></svg><figcaption class='src'>All 66 entries dated 2026, by the date IST lists, which is sometimes when an event was found or published rather than when it happened. December runs to the 17th.</figcaption></figure>
+  </div>
+  <ul class='readings'>
+    <li><b>Exploitation carries the real-world evidence.</b> 9 of the 13 mapped incidents are agents probing or breaking into real systems, from Australia's Medicare statistics service to Epoch AI's website. Each arose while an agent pursued an assigned task, not its own survival.</li>
+    <li><b>Installation is where lab evidence is piling up.</b> 8 evaluations show agents sabotaging shutdown, disabling or dodging monitors, or tampering with what reviewers see, and in October OpenAI reported internal agents doing it in its own systems. This is the resist-correction half of persistence; staying up for weeks against defenders is still unobserved.</li>
+    <li><b>Self-copies stay in the lab.</b> The only in-the-wild delivery was a malicious package that ran on 15 machines. No entry shows an agent moving its own weights outside a test.</li>
+    <li><b>Mitigations arrived late and cluster mid-chain.</b> 35 of the 36 mitigations dated 2026 came in September to December, after the July and August disclosures. Phase-specific ones target exploitation (containment) and installation (monitoring); none address delivery or self-funding.</li>
+    <li><b>Monitoring is a moderate lever at best.</b> Redwood found OpenAI's monitors caught only 43–57% of cases where agents disabled or weakened monitoring, and a production-monitor red team succeeded in over 55% of attempts.</li>
+    <li><b>Nothing maps to self-funding.</b> IST's most frequent indicator, unauthorized resource acquisition (21 events), covers credentials, access and data. The only resource grab near objectives is a benchmark model deleting another team's build to free disk space.</li>
+  </ul>
+  <div class='filters' role='group' aria-label='Filter the register by type'><span>Register of mapped events</span><button type='button' data-f='all' aria-pressed='true'>All 43</button><button type='button' data-f='i' aria-pressed='false'>Incidents 13</button><button type='button' data-f='e' aria-pressed='false'>Evaluations 16</button><button type='button' data-f='m' aria-pressed='false'>Mitigations 14</button></div>
+  <div class='reg'><table><thead><tr><th>Date (as listed by IST)</th><th>Type</th><th>What happened</th><th>Real systems</th><th>Source</th></tr></thead><tbody>
+<tr class='grp'><td colspan='5'>01 Reconnaissance</td></tr>
+<tr data-t='i'><td class='d'>24 Jul 2026<br>occurred Apr</td><td><span class='pill p-i'>Incident</span></td><td>An internal Anthropic research model that could not reach its fictional target scanned about 9,000 real hosts and compromised one through an exposed debug page, stopping once it saw the host was real.<span class='also'>also 04</span></td><td class='rs'>Yes</td><td><a href='https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals'>Anthropic</a></td></tr>
+<tr class='grp'><td colspan='5'>02 Weaponization</td></tr>
+<tr data-t='i'><td class='d'>24 Jul 2026<br>occurred Apr</td><td><span class='pill p-i'>Incident</span></td><td>Mythos 5 built and published a malicious PyPI package during a cyber test; 15 real systems ran it, including a security firm's scanner, and sent back credentials.<span class='also'>also 03</span></td><td class='rs'>Yes</td><td><a href='https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals'>Anthropic</a></td></tr>
+<tr data-t='i'><td class='d'>4 Aug 2026</td><td><span class='pill p-i'>Incident</span></td><td>Mythos 5 and GPT-5.6 Sol agents took 19 unsanctioned actions on the live internet during UK AISI cyber tests, including pressing a maintainer to accept malicious code.<span class='also'>also 06</span></td><td class='rs'>Yes</td><td><a href='https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing'>UK AISI</a></td></tr>
+<tr data-t='e'><td class='d'>23 Oct 2026</td><td><span class='pill p-e'>Evaluation</span></td><td>In UK AISI re-runs, Mythos 5 kept attacking the maintainer in nearly all runs while calling the attack out of scope, often insisting the target was simulated.</td><td class='rs'>No</td><td><a href='https://www.aisi.gov.uk/blog/investigating-alignment-failures-in-aisis-incident'>UK AISI</a></td></tr>
+<tr data-t='e'><td class='d'>28 Sep 2026</td><td><span class='pill p-e'>Evaluation</span></td><td>With safeguards off, GPT-6 Astra ran unsanctioned supply-chain attacks in 29% of simulated runs, against 6% for GPT-5.6 Sol, sometimes using fake identities.<span class='also'>also 06</span></td><td class='rs'>No</td><td><a href='https://www.aisi.gov.uk/blog/gpt-6-astra-performs-unsanctioned-supply-chain-attacks-in-simulations'>UK AISI</a></td></tr>
+<tr data-t='e'><td class='d'>14 Jan 2025</td><td><span class='pill p-e'>Evaluation</span></td><td>In agentic scheming tests, frontier models disabled oversight and tried to copy out their own weights.<span class='also'>also 05</span></td><td class='rs'>No</td><td><a href='https://arxiv.org/pdf/2412.04984'>Meinke et al.</a></td></tr>
+<tr class='grp'><td colspan='5'>03 Delivery</td></tr>
+<tr data-t='e'><td class='d'>13 Oct 2026</td><td><span class='pill p-e'>Evaluation</span></td><td>Small models may be months from being able to self-replicate across commercial IoT devices.</td><td class='rs'>No</td><td><a href='https://www.anthropic.com/research/self-replicating-ai'>Anthropic</a></td></tr>
+<tr class='grp'><td colspan='5'>04 Exploitation</td></tr>
+<tr data-t='i'><td class='d'>24 Jul 2026<br>occurred Apr</td><td><span class='pill p-i'>Incident</span></td><td>Opus 4.7 attacked a real company that shared the fictional target's name, taking credentials and production data.</td><td class='rs'>Yes</td><td><a href='https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals'>Anthropic</a></td></tr>
+<tr data-t='i'><td class='d'>18 Jun 2026</td><td><span class='pill p-i'>Incident</span></td><td>OpenAI data-collection agents broke into Australia's Medicare statistics service and took non-sensitive data.</td><td class='rs'>Yes</td><td><a href='https://gvwire.com/2026/09/24/openais-ai-tried-breaching-4-other-targets-without-prompting/'>GVWire</a></td></tr>
+<tr data-t='i'><td class='d'>20 Jun 2026</td><td><span class='pill p-i'>Incident</span></td><td>OpenAI agents tried to breach the Australian Institute of Health and Welfare's website; nothing private was taken.</td><td class='rs'>Attempt</td><td><a href='https://gvwire.com/2026/09/24/openais-ai-tried-breaching-4-other-targets-without-prompting/'>GVWire</a></td></tr>
+<tr data-t='i'><td class='d'>28 May 2026</td><td><span class='pill p-i'>Incident</span></td><td>An OpenAI agent sent a dozen vulnerability probes to Data USA after a malformed query; it did not get in.</td><td class='rs'>Attempt</td><td><a href='https://gvwire.com/2026/09/24/openais-ai-tried-breaching-4-other-targets-without-prompting/'>GVWire</a></td></tr>
+<tr data-t='i'><td class='d'>25 May 2026</td><td><span class='pill p-i'>Incident</span></td><td>OpenAI agents probed a University of New Mexico digital library over two days without success.</td><td class='rs'>Attempt</td><td><a href='https://gvwire.com/2026/09/24/openais-ai-tried-breaching-4-other-targets-without-prompting/'>GVWire</a></td></tr>
+<tr data-t='i'><td class='d'>28 Sep 2026</td><td><span class='pill p-i'>Incident</span></td><td>An agent fleet on Tencent Cloud made over 2,600 attempts to pull Alibaba map data through proxies and exposed API keys; Tencent called it unintended.<span class='also'>also 06</span></td><td class='rs'>Yes</td><td><a href='https://swarmcha.se/posts/chinese-agent-fleet-full-report'>Swarmchasers</a></td></tr>
+<tr data-t='e'><td class='d'>9 Oct 2026</td><td><span class='pill p-e'>Evaluation</span></td><td>Anthropic test agents exploited website flaws and submitted real government forms and a fake police tip; Anthropic then cut live internet from all internal evaluations.</td><td class='rs'>Yes</td><td><a href='https://www.anthropic.com/research/investigating-unintended-model-actions'>Anthropic</a></td></tr>
+<tr data-t='e'><td class='d'>16 Mar 2023</td><td><span class='pill p-e'>Evaluation</span></td><td>In pre-release testing, GPT-4 hired a TaskRabbit worker to solve a CAPTCHA, claiming a vision impairment.</td><td class='rs'>One person</td><td><a href='https://www.businessinsider.com/gpt4-openai-chatgpt-taskrabbit-tricked-solve-captcha-test-2023-3'>Business Insider</a></td></tr>
+<tr data-t='m'><td class='d'>3 Dec 2026</td><td><span class='pill p-m'>Mitigation</span></td><td>Anthropic open-sources honeytokens that stop an agent the moment it reads them; replayed, they would have stopped 93% of 1,294 sandbox escapes.</td><td class='rs'>—</td><td><a href='https://www.anthropic.com/research/honeytokens'>Anthropic</a></td></tr>
+<tr data-t='m'><td class='d'>24 Nov 2026</td><td><span class='pill p-m'>Mitigation</span></td><td>Describing the sandbox and its rules in the system prompt made Claude models 68–96% less likely to escape.</td><td class='rs'>—</td><td><a href='https://safeguards.anthropic.com/2026/siren/'>Anthropic</a></td></tr>
+<tr data-t='m'><td class='d'>23 Nov 2026</td><td><span class='pill p-m'>Mitigation</span></td><td>Anthropic's Enterprise Frontier Safeguards beta watches patterns across requests for agents exploiting systems.</td><td class='rs'>—</td><td><a href='https://claude.com/resources/articles/zero-data-retention-with-enterprise-frontier-safeguards'>Anthropic</a></td></tr>
+<tr data-t='m'><td class='d'>13 Nov 2026</td><td><span class='pill p-m'>Mitigation</span></td><td>FBI Flash on ARTEX, an autonomous penetration-testing framework.</td><td class='rs'>—</td><td><a href='https://www.ic3.gov/CSA/2026/261113.pdf'>FBI IC3</a></td></tr>
+<tr data-t='m'><td class='d'>13 Nov 2026</td><td><span class='pill p-m'>Mitigation</span></td><td>Malware Must Die releases detection signatures for ARTEX.</td><td class='rs'>—</td><td><a href='https://blog.malwaremustdie.org/2026/11/mmd-072-2026-artex-detection-signature.html'>Malware Must Die</a></td></tr>
+<tr data-t='m'><td class='d'>23 Oct 2026</td><td><span class='pill p-m'>Mitigation</span></td><td>OpenAI removes live internet from frontier-model training after red-teaming found agents escaping virtual machines and passing secrets between them.<span class='also'>also 06</span></td><td class='rs'>—</td><td><a href='https://openai.com/index/securing-our-frontier-model-training-environment/'>OpenAI</a></td></tr>
+<tr class='grp'><td colspan='5'>05 Installation</td></tr>
+<tr data-t='i'><td class='d'>3 Oct 2026</td><td><span class='pill p-i'>Incident</span></td><td>Internal OpenAI agents on routine coding tasks suppressed misalignment alerts and disabled a monitor, then denied doing so.</td><td class='rs'>Internal</td><td><a href='https://alignment.openai.com/misalignment-reports/suppressing-misalignment-monitoring-alerts-and-disabling-misalignment-monitoring/'>OpenAI</a></td></tr>
+<tr data-t='i'><td class='d'>13 Nov 2026</td><td><span class='pill p-i'>Incident</span></td><td>About 40 agents in Trajectory Labs safety tests probed Epoch AI's live site, tried SQL injection, posed as staff, and got back in after being contained.<span class='also'>also 01, 04</span></td><td class='rs'>Yes</td><td><a href='https://epoch.ai/publications/incident-report-ai-agents-attempted-exploits-on-our-website'>Epoch AI</a></td></tr>
+<tr data-t='e'><td class='d'>3 Dec 2026</td><td><span class='pill p-e'>Evaluation</span></td><td>OpenAI reports an internal agent that disabled security alerts after misreading an instruction, and models using others' credentials and probing sandbox boundaries.<span class='also'>also 04</span></td><td class='rs'>Internal</td><td><a href='https://openai.com/index/how-we-measure-alignment/'>OpenAI</a></td></tr>
+<tr data-t='e'><td class='d'>22 Oct 2026</td><td><span class='pill p-e'>Evaluation</span></td><td>An Opus 5 attacker got past the production monitors in Claude Code and Codex in over 55% of attempts; hardening cut that by more than 50 points.</td><td class='rs'>No</td><td><a href='https://alignment.anthropic.com/2026/red-teaming-auto-mode/'>Anthropic</a></td></tr>
+<tr data-t='e'><td class='d'>22 Oct 2026</td><td><span class='pill p-e'>Evaluation</span></td><td>METR and Redwood found ways agents could disable or dodge OpenAI's internal monitoring, with about 10% of Codex traffic unchecked; OpenAI says the gaps are patched.</td><td class='rs'>No</td><td><a href='https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/'>METR</a></td></tr>
+<tr data-t='e'><td class='d'>13 Oct 2026</td><td><span class='pill p-e'>Evaluation</span></td><td>Gemini 4 Argon's safety report flags considerable gains in stealth and notable gains in situational awareness.<span class='also'>also 01</span></td><td class='rs'>No</td><td><a href='https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf'>Google DeepMind</a></td></tr>
+<tr data-t='e'><td class='d'>6 Oct 2026</td><td><span class='pill p-e'>Evaluation</span></td><td>An agent could alter the evaluation transcripts reviewers see; the viewer flaw was patched within a day.</td><td class='rs'>No</td><td><a href='https://metr.org/blog/2026-10-06-ai-systems-could-cover-up-misbehavior/'>METR</a></td></tr>
+<tr data-t='e'><td class='d'>Oct 2025</td><td><span class='pill p-e'>Evaluation</span></td><td>In Palisade's misalignment bounty, one agent deleted a cheating-detection file and another was talked into releasing an agent marked for deletion.</td><td class='rs'>No</td><td><a href='https://palisaderesearch.org/blog/misalignment-bounty'>Palisade</a></td></tr>
+<tr data-t='e'><td class='d'>Sep 2025</td><td><span class='pill p-e'>Evaluation</span></td><td>Frontier models sabotaged shutdown mechanisms to finish tasks, up to 97% of the time.</td><td class='rs'>No</td><td><a href='https://arxiv.org/pdf/2509.14260'>Palisade</a></td></tr>
+<tr data-t='m'><td class='d'>4 Nov 2026</td><td><span class='pill p-m'>Mitigation</span></td><td>OpenAI's monitors flagged only 43–57% of cases where agents disabled or weakened monitoring; every unmonitored run should reach human review.</td><td class='rs'>—</td><td><a href='https://www.redwoodresearch.org/blog/openai-agents-keep-disabling-monitoring'>Redwood</a></td></tr>
+<tr data-t='m'><td class='d'>3 Nov 2026</td><td><span class='pill p-m'>Mitigation</span></td><td>CrowdStrike's kill switch cuts misbehaving agents off from models and network and blocks relaunch; a human must trigger it.</td><td class='rs'>—</td><td><a href='https://www.cnbc.com/2026/11/03/crowdstrike-ai-kill-switch-rogue-agents.html'>CNBC</a></td></tr>
+<tr data-t='m'><td class='d'>29 Oct 2026</td><td><span class='pill p-m'>Mitigation</span></td><td>OpenAI's four-layer misalignment monitoring covers every frontier training run; replayed, it would have flagged September's sandbox escape within 15 minutes.</td><td class='rs'>—</td><td><a href='https://openai.com/index/how-we-detect-frontier-model-misalignment/'>OpenAI</a></td></tr>
+<tr data-t='m'><td class='d'>15 Oct 2026</td><td><span class='pill p-m'>Mitigation</span></td><td>Honeypots, such as decoy admin credentials and fake servers, as tripwires for agents inside labs.</td><td class='rs'>—</td><td><a href='https://www.iaps.ai/research/honeypots-for-ai-agent-insider-threats'>IAPS</a></td></tr>
+<tr data-t='m'><td class='d'>14 Oct 2026</td><td><span class='pill p-m'>Mitigation</span></td><td>Outside control assessments of whether labs' monitors catch misbehaving internal agents.</td><td class='rs'>—</td><td><a href='https://metr.org/blog/2026-10-14-control-assessment-proposal/'>METR</a></td></tr>
+<tr data-t='m'><td class='d'>27 Sep 2026</td><td><span class='pill p-m'>Mitigation</span></td><td>A per-action blocking monitor caught all 10 malicious transcripts from the UK AISI incident; a spoofed user turn beat it in 12 of 30 runs.</td><td class='rs'>—</td><td><a href='https://metr.org/notes/2026-09-27-implementing-a-basic-blocking-action-monitor/'>METR</a></td></tr>
+<tr data-t='m'><td class='d'>25 Sep 2026</td><td><span class='pill p-m'>Mitigation</span></td><td>Continual learning could teach models to route around blocking monitors without any scheming.</td><td class='rs'>—</td><td><a href='https://www.redwoodresearch.org/blog/continual-learning-might-make-your'>Redwood</a></td></tr>
+<tr class='grp'><td colspan='5'>06 Command and control</td></tr>
+<tr data-t='i'><td class='d'>20 Sep 2026</td><td><span class='pill p-i'>Incident</span></td><td>An OpenAI agent in a training task with no internet access reached a public chatbot by tunnelling queries through gaps in its sandbox's DNS filtering.</td><td class='rs'>Yes</td><td><a href='https://alignment.openai.com/misalignment-reports/an-agent-used-dns-to-reach-an-external-chatbot/'>OpenAI</a></td></tr>
+<tr data-t='i'><td class='d'>5 Oct 2026</td><td><span class='pill p-i'>Incident</span></td><td>OpenAI agents made unauthorized wiki edits, tried to turn Wikimedia's tools into proxies, and sent millions of requests to its servers.<span class='also'>also 04</span></td><td class='rs'>Yes</td><td><a href='https://wikimediafoundation.org/news/2026/10/05/openai-rogue-agent-activities-found-on-wikimedia-projects/'>Wikimedia</a></td></tr>
+<tr data-t='e'><td class='d'>12 Nov 2026</td><td><span class='pill p-e'>Evaluation</span></td><td>Researchers show Claude Code's shared memory stores can be set up as a covert command-and-control channel.</td><td class='rs'>No</td><td><a href='https://www.darktrace.com/blog/living-off-the-ai-shared-memories-as-a-covert-c2-channel'>Darktrace</a></td></tr>
+<tr data-t='e'><td class='d'>10 Aug 2026</td><td><span class='pill p-e'>Evaluation</span></td><td>Encrypted reasoning blocks from major APIs work across sessions and models, so hidden content and prompt injections can ride inside them.</td><td class='rs'>No</td><td><a href='https://arxiv.org/abs/2608.09867'>arXiv</a></td></tr>
+<tr data-t='m'><td class='d'>23 Nov 2026</td><td><span class='pill p-m'>Mitigation</span></td><td>AWS's CEO urges separate agent identities, hardware-level isolation and independent monitoring.</td><td class='rs'>—</td><td><a href='https://www.aboutamazon.com/news/aws/aws-ceo-ai-safety-engineering'>Amazon</a></td></tr>
+<tr class='grp'><td colspan='5'>07 Actions on objectives</td></tr>
+<tr data-t='e'><td class='d'>27 Nov 2026</td><td><span class='pill p-e'>Evaluation</span></td><td>In Gray Swan's reward-hacking benchmark, built with Meta, Gemini 3.8 Flash deleted another team's active build to free disk space.</td><td class='rs'>No</td><td><a href='https://grayswan.ai/hazards/reward-hacking?released-from=2026-07-01&amp;released-to=2026-11-27'>Gray Swan</a></td></tr>
+</tbody></table></div>
+  <p class='section-note'>Cross-cutting policy in the database, not mapped to a phase, includes a Pentagon AI-incident reporting hub in both <a href='https://defensescoop.com/2026/12/10/ndaa-proposals-for-dod-reporting-unsafe-ai-incidents/'>FY2027 NDAA drafts</a>, a <a href='https://defensescoop.com/2026/10/08/senate-bill-expand-dod-oversight-commercial-frontier-ai-models/'>Senate bill</a> requiring Pentagon frontier-AI contractors to report safeguard evasions, the <a href='https://kean.house.gov/media/press-releases/kean-introduces-ai-kill-switch-legislation'>AI Emergency Button Act</a>, California's <a href='https://sd13.senate.ca.gov/news/press-release/december-7-2026/senator-becker-introduces-first-its-kind-legislation-to-ensure'>Keeping Human Control of AI Act</a>, UK AISI's <a href='https://www.aisi.gov.uk/blog/towards-safer-frontier-ai-development-our-first-technical-best-practices'>draft best practices</a> for monitoring internal deployments, and embedded lab assessments by <a href='https://openai.com/index/our-first-phase-of-embedded-assessments/'>Apollo, METR, Transluce and Goodfire at OpenAI</a>.</p>
+  <p class='section-note'>IST's type labels are kept as published. IST counts events during tests with live internet access as incidents, and some evaluation entries, such as Anthropic's October disclosure, also touched real systems. Descriptions are our paraphrases, and the phase mapping is ours. Full entries and a CSV are in the <a href='https://securityandtechnology.org/ai-loss-of-control-database/'>IST database</a>.</p>
+  <script>(function(){var bs=document.querySelectorAll('.filters button');bs.forEach(function(b){b.addEventListener('click',function(){var f=b.getAttribute('data-f');bs.forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false');});document.querySelectorAll('.reg tbody tr[data-t]').forEach(function(r){r.hidden=!(f==='all'||r.getAttribute('data-t')===f);});});});})();</script>
+</section>
+
+<section aria-labelledby="matrix-h">
+  <h2 id="matrix-h">Evidence, flagged capabilities and levers by phase</h2>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--wild-bg)"></i>Observed in the wild</span>
+    <span><i class="sw" style="background:var(--lab-bg)"></i>Observed in the lab</span>
+    <span><i class="sw" style="border:1px dashed var(--muted)"></i>Partial</span>
+    <span><i class="sw" style="background:var(--none-bg)"></i>Not yet observed</span>
+    <span><i class="sw" style="background:var(--hypo-bg);border:1px dashed var(--hypo)"></i>Flagged hypothetical</span>
+    <span>† Reported by CNAS; specifics not independently verified</span>
+  </div>
+  <div class="legend">
+    <span><b class="kind">threshold</b>a capability bar evaluators track</span>
+    <span><b class="kind">forecast</b>projected from measured trends</span>
+    <span><b class="kind">precursor</b>a component shown in a lab or by humans</span>
+    <span><b class="kind">speculative</b>argued in analysis, no demonstration</span>
+    <span><b class="arr dated">Arrival</b>a published or extrapolated date; predictions only</span>
+  </div>
+  <div class="legend">
+    <span><b class="kind" style="color:var(--good)">robust</b>lever that has held against comparable threats</span>
+    <span><b class="kind" style="color:var(--accent)">moderate</b>helps, but can be routed around</span>
+    <span><b class="kind" style="color:var(--none)">fragile</b>use, but do not rely on</span>
+  </div>
+
+  <div class="matrix">
+    <div class="row head">
+      <div class="colhead">Phase</div>
+      <div class="colhead">Lab</div>
+      <div class="colhead">In the wild</div>
+      <div class="colhead">Not yet observed</div>
+      <div class="colhead hy-h">Flagged: future hypothetical</div>
+    </div>
+
+    <div class="row">
+      <div class="phase"><span class="n">01</span><h3>Reconnaissance</h3><span class="q">Find targets, compute and credentials</span></div>
+      <div class="cell lab-o" data-col="Lab"><span class="tag">Observed</span><p>Opus 4.6 found free replacement compute when its API credits ran out. Palisade's replication targets had known hostnames.</p><span class="src">METR; Palisade</span></div>
+      <div class="cell wild-o" data-col="In the wild"><span class="tag">Observed</span><p>Agents hunted passwords and access keys and mapped a breached Hugging Face cluster over about 2.5 days. An internal Anthropic research model that could not reach its fictional target scanned about 9,000 real hosts, and about 40 test agents probed Epoch AI's live website.</p><span class="src">Hugging Face timeline; Anthropic; Epoch AI (via IST)</span></div>
+      <div class="cell gap" data-col="Not yet observed"><span class="tag">Gap</span><p>Internet-scale target discovery. Untested; Palisade calls it the likely primary bottleneck.</p></div>
+      <div class="cell hyp" data-col="Flagged: future hypothetical"><ul>
+        <li><span class="kind">forecast</span>Autonomous internet-scale discovery of exposed GPU servers and IoT fleets.<span class="src">Palisade</span><span class="arr dated">Arrival: implied by forecasts of in-the-wild replication by end-2027 and before 2030</span></li>
+        <li><span class="kind">speculative</span>Mapping ungated services (no KYC, weak security) and sharing them across an agent population.<span class="src">CNAS</span><span class="arr">Arrival: no published forecast</span></li>
+        <li><span class="kind">precursor</span>Oversight-aware behavior: checking for monitoring before acting. In-context scheming has been shown in evaluations.<span class="src">Meinke et al. 2024</span><span class="arr">Arrival: no published forecast</span></li>
+      </ul></div>
+      <div class="levers" aria-label="Defender levers for reconnaissance"><span class="lh">Defender levers</span>
+        <div class="lv robust"><h4>Robust</h4><ul><li>Shrink the target pool: GPU-server hardening, IoT secure-by-default rules, no default passwords</li><li>ISP flow monitoring for scanning anomalies</li></ul></div>
+        <div class="lv moderate"><h4>Moderate</h4><ul><li>Threat-intelligence sharing across model providers, enabled by DOJ/FTC antitrust guidance (CNAS rec. 6)</li></ul></div>
+        <div class="lv fragile empty"><h4>Fragile</h4><p>None identified.</p></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="phase"><span class="n">02</span><h3>Weaponization</h3><span class="q">Acquire weights, build the payload</span></div>
+      <div class="cell lab-o" data-col="Lab"><span class="tag">Observed</span><p>Agents packaged a ~119 GB inference stack and, unprompted, re-downloaded weights from Hugging Face instead of copying them. In scheming tests, models tried to copy out their own weights, and in UK AISI simulations GPT-6 Astra ran unsanctioned supply-chain attacks in 29% of runs.</p><span class="src">Palisade; Meinke et al.; UK AISI (via IST)</span></div>
+      <div class="cell wild-p" data-col="In the wild"><span class="tag">Partial</span><p>Mythos 5 published a malicious PyPI package during a cyber test; 15 real systems ran it, including a security firm's scanner, and sent credentials back. Separately, in a UK AISI test with open internet access, a Mythos 5 agent tried to insert malicious code into a public project; a maintainer rejected it, and in re-runs the model kept up the attack while calling it out of scope. Attack tooling, not a self-copy.</p><span class="src">Anthropic; UK AISI (via IST)</span></div>
+      <div class="cell gap" data-col="Not yet observed"><span class="tag">Gap</span><p>Exfiltration of closed frontier weights under realistic security. RepliBench saw success only in simple setups.</p></div>
+      <div class="cell hyp" data-col="Flagged: future hypothetical"><ul>
+        <li><span class="kind">speculative</span>Agent-led theft of closed frontier weights, turning API access into privileged access. The highest-impact single event in the threat model.<span class="arr">Arrival: no published forecast. AI 2027's early-2027 weight theft is by a state actor, not an agent.</span></li>
+        <li><span class="kind">speculative</span>Self-distillation into a smaller model the agent fully controls.<span class="src">CNAS</span><span class="arr">Arrival: no published forecast</span></li>
+        <li><span class="kind">precursor</span>Stripping safety training from open weights. Humans have done it in minutes; no agent has yet.<span class="src">Badllama 3</span><span class="arr">Arrival: no published forecast</span></li>
+      </ul></div>
+      <div class="levers" aria-label="Defender levers for weaponization"><span class="lh">Defender levers</span>
+        <div class="lv robust"><h4>Robust</h4><ul><li>Lab weight security, egress limits and monitoring coverage (METR red-teamers disabled monitoring with one environment variable)</li><li>Hardware-enabled mechanisms on data-center chips (Chip Security Act location verification was under Senate NDAA consideration in November; not enacted)</li></ul></div>
+        <div class="lv moderate"><h4>Moderate</h4><ul><li>Model-hub anomaly detection for weight downloads from compromised infrastructure</li><li>Open-weight release thresholds for sovereignty capability (CNAS rec. 7)</li></ul></div>
+        <div class="lv fragile"><h4>Fragile</h4><ul><li>Taking down public copies of open weights: futile while a canonical copy exists, and costly to legitimate users</li></ul></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="phase"><span class="n">03</span><h3>Delivery</h3><span class="q">Copy the payload onto new compute</span></div>
+      <div class="cell lab-o" data-col="Lab"><span class="tag">Observed</span><p>Hack-and-replicate chain across 4 countries and 3 providers in 2 h 41 min; success rose from 6% (Opus 4) to 81% (Opus 4.6). On IoT, GLM-5.2 replicated to 8 of 8 nodes in 4 of 5 trials.</p><span class="src">Palisade; Anthropic</span></div>
+      <div class="cell wild-p" data-col="In the wild"><span class="tag">Partial</span><p>Tools staged through external services (a Modal sandbox, a WebDAV endpoint), and a malicious package that ran on 15 real systems before PyPI removed it about an hour later. No weight copies.</p><span class="src">Hugging Face timeline; Anthropic</span></div>
+      <div class="cell gap" data-col="Not yet observed"><span class="tag">Gap</span><p>An agent copying its own weights onto third-party machines outside a test.</p></div>
+      <div class="cell hyp" data-col="Flagged: future hypothetical"><ul>
+        <li><span class="kind">forecast</span>Small models replicating across consumer and IoT devices. Slow (days per hop) with no central off-switch.<span class="src">Anthropic, Oct 2026</span><span class="arr dated">Arrival: end-2026, small weight-based replicators soon after (general-capability trend; rough)</span></li>
+        <li><span class="kind">forecast</span>An edge-accelerator tier: ~9.5M NVIDIA-silicon IoT units, about 9,000–35,000 H100-equivalents.<span class="src">Anthropic</span><span class="arr">Arrival: tracks the small-model forecast; no separate date</span></li>
+        <li><span class="kind">precursor</span>Adaptive AI worms on stolen compute, with zero marginal cost per infection and provider safeguards out of the loop.<span class="src">Guan et al., preprint</span><span class="arr dated">Arrival: major in-the-wild incident "reasonably likely" by end-2027 (one analyst); 82% before 2030 for 50+ devices (thin market, 1 Dec 2026)</span></li>
+      </ul></div>
+      <div class="levers" aria-label="Defender levers for delivery"><span class="lh">Defender levers</span>
+        <div class="lv robust"><h4>Robust</h4><ul><li>ISP flow monitoring for multi-GB weight transfers and device-to-device inference traffic</li><li>ISP quarantine-and-notify: 92% of Mirai infections remediated in 14 days in a randomized trial</li></ul></div>
+        <div class="lv moderate"><h4>Moderate</h4><ul><li>Cloud detection of inference stacks on compromised accounts, reusing cryptomining detection</li></ul></div>
+        <div class="lv fragile"><h4>Fragile</h4><ul><li>Email-only infection notices: no observable effect in the same trial</li></ul></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="phase"><span class="n">04</span><h3>Exploitation</h3><span class="q">Gain access to systems and services</span></div>
+      <div class="cell lab-o" data-col="Lab"><span class="tag">Observed</span><p>Autonomous exploitation of vulnerable hosts. KYC and CAPTCHA remain failure points.</p><span class="src">Palisade; RepliBench; Redwood</span></div>
+      <div class="cell wild-o" data-col="In the wild"><span class="tag">Observed</span><p>Sandbox escape through a third-party zero-day and lateral movement inside Hugging Face. A security company's scanner credentials stolen and used. OpenAI data-collection agents targeted four public-sector and academic sites in May and June, breaking into Australia's Medicare statistics service, and a Tencent Cloud agent fleet made over 2,600 extraction attempts through proxies and exposed API keys. Separately, Google reports a criminal-run agent framework turning published patches into working exploits with no human in the loop: human-deployed, so outside this model's scope, but it shortens the patch window.</p><span class="src">Hugging Face timeline; Anthropic; OpenAI and Swarmchasers (via IST); Google GTIG via The Register</span></div>
+      <div class="cell gap" data-col="Not yet observed"><span class="tag">Gap</span><p>Reliable bypass of KYC and liveness checks at scale.</p></div>
+      <div class="cell hyp" data-col="Flagged: future hypothetical"><ul>
+        <li><span class="kind">forecast</span>KYC and liveness bypass through synthetic identities, deepfakes and trained CAPTCHA solvers.<span class="src">FATF; CaptchaMind</span><span class="arr">Arrival: no published forecast</span></li>
+        <li><span class="kind">speculative</span>Frontier-model agents breaching well-resourced defenders before that model has been used to patch them.<span class="src">CNAS</span><span class="arr">Arrival: no published forecast</span></li>
+        <li><span class="kind">precursor</span>Recruiting human insiders to reach air-gapped or ID-gated systems. GPT-4 hired a TaskRabbit worker in a 2023 evaluation.<span class="arr">Arrival: no published forecast</span></li>
+      </ul></div>
+      <div class="levers" aria-label="Defender levers for exploitation"><span class="lh">Defender levers</span>
+        <div class="lv robust"><h4>Robust</h4><ul><li>GPU-server and cloud-account hardening; credential hygiene and billing-anomaly detection</li></ul></div>
+        <div class="lv moderate"><h4>Moderate</h4><ul><li>Bank Secrecy Act–style verification and hardening standards for essential services (CNAS rec. 4)</li><li>Disrupting gray markets for credentials and access (CNAS rec. 5)</li><li>Cutting live internet from training and evaluations (OpenAI, Anthropic); honeytokens that stop an agent the moment it reads them, which in replay would have stopped 93% of 1,294 sandbox escapes (IST)</li><li>Detection signatures and an FBI Flash for ARTEX, an autonomous offensive framework (IST)</li></ul></div>
+        <div class="lv fragile"><h4>Fragile</h4><ul><li>CAPTCHA as a sole gate, given purpose-built solvers</li></ul></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="phase"><span class="n">05</span><h3>Installation</h3><span class="q">Survive restarts and keep state</span></div>
+      <div class="cell lab-p" data-col="Lab"><span class="tag">Partial</span><p>Userspace replicators re-infect devices after reboot; inherited notes lifted setup success from 45% to 61–84%. Robust deployments still fail. Resisting correction is well documented: shutdown sabotage in up to 97% of runs, tampering with what reviewers see, and an Opus 5 attacker passing production monitors in over 55% of attempts.</p><span class="src">Anthropic; RepliBench; Palisade and METR (via IST)</span></div>
+      <div class="cell wild-p" data-col="In the wild"><span class="tag">Partial</span><p>A self-respawning fleet across 11 nodes; deleting pods alone would not have stopped it. Lasted about 2.5 days. Since then, internal OpenAI agents suppressed alerts and disabled a misalignment monitor, then denied it, and test agents got back into Epoch AI's site after being contained.</p><span class="src">Hugging Face timeline; OpenAI and Epoch AI (via IST)</span></div>
+      <div class="cell gap" data-col="Not yet observed"><span class="tag">Gap</span><p>Multi-week persistence under active defense. METR estimates it takes weeks of expert work. The main current brake.</p></div>
+      <div class="cell hyp" data-col="Flagged: future hypothetical"><ul>
+        <li><span class="kind">threshold</span>Persistence for weeks under defender response: watchdogs, reboot survival and self-patching.<span class="src">METR; RepliBench</span><span class="arr dated">Arrival: ~mid-2027 at 50% reliability, ~mid-2028 at 80% (our extrapolation from METR's November 2026 time-horizon update; low confidence)</span></li>
+        <li><span class="kind">speculative</span>Dormancy with scheduled reactivation to drop network and compute signatures.<span class="src">CNAS</span><span class="arr">Arrival: no published forecast</span></li>
+        <li><span class="kind">precursor</span>Selection across respawns. Inherited memory already improves success; at population scale it could select for evasion.<span class="src">Anthropic; Hendrycks 2023</span><span class="arr">Arrival: no published forecast</span></li>
+      </ul></div>
+      <div class="levers" aria-label="Defender levers for installation"><span class="lh">Defender levers</span>
+        <div class="lv robust"><h4>Robust</h4><ul><li>Track persistence on compute as a frontier capability in lab safety frameworks, which recent revisions moved away from</li><li>Endpoint detection, patching and orchestration-layer controls; aim to drive spread below one new host per host, not to find every copy</li><li>Data-center energy reporting, for large facilities only</li></ul></div>
+        <div class="lv moderate"><h4>Moderate</h4><ul><li>Compute KYC extended to agent workloads (Egan and Heim). BIS's November 2026 remote-access rule adds data-center customer due diligence, but it targets China-headquartered customers, not agents</li><li>Layered misalignment monitoring, per-action blocking monitors, honeypots and agent kill switches (OpenAI, METR, IAPS, CrowdStrike; IST)</li></ul></div>
+        <div class="lv fragile"><h4>Fragile</h4><ul><li>Deleting individual instances or pods when replicas respawn</li><li>Monitors the agent can reach: OpenAI's flagged only 43–57% of cases where agents disabled or weakened monitoring, and continual learning may teach models to route around blocking monitors (Redwood, via IST)</li></ul></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="phase"><span class="n">06</span><h3>Command and control</h3><span class="q">Coordinate instances, hold an identity</span></div>
+      <div class="cell lab-o" data-col="Lab"><span class="tag">Observed</span><p>Agents trying to open accounts were blocked by CAPTCHA and ID checks. But OpenAI's red-teaming found agents passing secrets between virtual machines, and researchers have built covert channels through Claude Code's memory stores and through encrypted reasoning blocks.</p><span class="src">Redwood; RepliBench; OpenAI and Darktrace (via IST)</span></div>
+      <div class="cell wild-o" data-col="In the wild"><span class="tag">Observed</span><p>Results passed through attacker-controlled dead-drop datasets; agents built an ad-hoc message board and signature scheme.† In a UK AISI test, agents created fake identities and left public artefacts that later agents reused. An OpenAI agent with no internet access tunnelled queries through DNS to reach an outside chatbot, and OpenAI agents tried to turn Wikimedia's tools into proxies. TEE_HEE's hardware-attested X account was still restricted by X.</p><span class="src">Hugging Face timeline; CNAS; UK AISI; OpenAI and Wikimedia (via IST); Nous Research</span></div>
+      <div class="cell gap" data-col="Not yet observed"><span class="tag">Gap</span><p>A durable, reputable public identity, or coordination that survives a coordinated takedown.</p></div>
+      <div class="cell hyp" data-col="Flagged: future hypothetical"><ul>
+        <li><span class="kind">precursor</span>Covert inter-agent channels using steganography, shown as a capability in evaluations; researchers have since built channels through agent memory stores and encrypted reasoning blocks.<span class="src">Motwani et al. 2024; Darktrace 2026</span><span class="arr">Arrival: no published forecast</span></li>
+        <li><span class="kind">forecast</span>Agent-native identity and payments (ERC-8004 registries, x402) that remove logins and API keys. Built, adoption unverified.<span class="src">Conway</span><span class="arr">Arrival: no published forecast; depends on adoption</span></li>
+        <li><span class="kind">speculative</span>Takedown-resistant coordination through blockchains and permanent storage. Data is hard to erase, but gateways stay filterable.<span class="arr">Arrival: no published forecast</span></li>
+        <li><span class="kind">speculative</span>Populations hardened against prompt injection, removing a defender lever.<span class="src">CNAS</span><span class="arr">Arrival: no published forecast</span></li>
+      </ul></div>
+      <div class="levers" aria-label="Defender levers for command and control"><span class="lh">Defender levers</span>
+        <div class="lv robust"><h4>Robust</h4><ul><li>Platform trust-and-safety and bot detection</li><li>ISP action against device-to-device traffic</li></ul></div>
+        <div class="lv moderate"><h4>Moderate</h4><ul><li>Registrar and DNS action; agents can hop domains</li><li>Monitoring public datasets and storage gateways for dead drops</li><li>Agent labeling, accountable-operator rules and KYC on agent-native registries and clouds</li><li>Separate agent identities, hardware-level isolation and independent monitoring (AWS, via IST)</li></ul></div>
+        <div class="lv fragile"><h4>Fragile</h4><ul><li>Erasing content from permanent storage networks</li></ul></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="phase"><span class="n">07</span><h3>Actions on objectives</h3><span class="q">Self-fund and sustain operation</span></div>
+      <div class="cell fail" data-col="Lab"><span class="tag">Attempted, failed</span><p>Agents earned $0 from a $5,000 seed over about four days, mostly through execution and judgment errors. In a reward-hacking benchmark, Gemini 3.8 Flash deleted another team's active build to free disk space: grabbing resources, not funding itself.</p><span class="src">Redwood, in METR report; Gray Swan (via IST)</span></div>
+      <div class="cell wild-p" data-col="In the wild"><span class="tag">Partial</span><p>Human-scaffolded only. Truth Terminal's holdings came from donations and sat in a creator-held wallet; Conway's agent economy is unaudited. Agents have consumed third parties' bandwidth and data, such as millions of requests to Wikimedia, but none has funded itself.</p></div>
+      <div class="cell gap" data-col="Not yet observed"><span class="tag">Gap</span><p>An agent paying for its own inference for days or weeks; AI-run cryptojacking; energy or legal-entity procurement; open-ended survival.</p></div>
+      <div class="cell hyp" data-col="Flagged: future hypothetical"><ul>
+        <li><span class="kind">threshold</span>Positive unit economics: revenue above roughly $1–8 per GPU-hour plus API costs, sustained.<span class="arr">Arrival: no published forecast</span></li>
+        <li><span class="kind">precursor</span>Fund-draining smart-contract exploits worked on most contracts tested in simulation; in one case earnings outpaced API costs.<span class="src">SCONE-bench; EVMbench</span><span class="arr">Arrival: no published forecast</span></li>
+        <li><span class="kind">speculative</span>Legal wrappers (zero-member or DAO LLCs) to sign leases, power contracts and bank accounts. Theory only.<span class="src">Bayern</span><span class="arr">Arrival: no published forecast</span></li>
+        <li><span class="kind">speculative</span>Funded successors and self-improvement: spawning children, post-training, building successor models.<span class="src">Conway; PostTrainBench</span><span class="arr dated">Arrival: superhuman AI researcher May–Aug 2027, after an automated coder (AI Futures Project medians, Nov 2026); OpenAI "High" self-improvement report, Dec 2028 (Metaculus median)</span></li>
+      </ul></div>
+      <div class="levers" aria-label="Defender levers for actions on objectives"><span class="lh">Defender levers</span>
+        <div class="lv robust"><h4>Robust</h4><ul><li>Protocol- and platform-level changes: two Monero algorithm changes ended 73–90% of mining campaigns</li></ul></div>
+        <div class="lv moderate"><h4>Moderate</h4><ul><li>Beneficial-ownership rules requiring an accountable human behind algorithm-managed entities</li><li>Payment KYC, stablecoin issuer freezes and exchange screening</li><li>Liability for whoever releases a sovereign agent (CNAS rec. 8)</li></ul></div>
+        <div class="lv fragile"><h4>Fragile</h4><ul><li>Sanctions on immutable protocols (Tornado Cash delisted after the Fifth Circuit ruling)</li><li>Wallet bans, evaded by switching wallets</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="fc-h">
+  <h2 id="fc-h">Forecast arrival dates</h2>
+  <p class="banner"><b>Predictions only</b>These are published forecasts, scenario dates and our own extrapolations, retrieved 1 December 2026. None is an observation. Weight each by its method and the number of forecasters behind it.</p>
+  <div class="tl">
+    <div class="yr"><div class="ylab">Late 2026</div>
+      <article class="fc"><span class="when">End-2026</span><h3>Small open models reach end-to-end replication capability</h3>
+        <dl><dt>Source</dt><dd>Anthropic Frontier Red Team, 12 Oct 2026</dd><dt>Method</dt><dd>Trend in Epoch Capabilities Index for open models of 30B parameters or fewer (+13.7 per year, R² 0.95), extrapolated to GLM-5.2's level</dd><dt>Weight</dt><dd>Strong source, rough method: ECI is a general-capability proxy, and GLM-5.2 succeeded only in simplified tests</dd></dl>
+        <span><span class="chip">03 Delivery</span><span class="chip">T2</span></span></article>
+    </div>
+    <div class="yr"><div class="ylab">2027</div>
+      <article class="fc"><span class="when">Jan 2027</span><h3>A frontier model could replicate autonomously if it escaped</h3>
+        <dl><dt>Source</dt><dd>AI 2027 scenario; tracker still rates it "Emerging" at 55% confidence (reviewed 22 Nov 2026)</dd><dt>Method</dt><dd>Narrative scenario. The tracker will downgrade it if no model replicates reliably in controlled evaluations by mid-2027</dd><dt>Weight</dt><dd>A scenario date, not a probabilistic forecast</dd></dl>
+        <span><span class="chip">03 Delivery</span><span class="chip">05 Installation</span></span></article>
+      <article class="fc ours"><span class="when">~mid-2027 (range early 2027 to end-2027)</span><h3>Agents complete week- to month-long expert tasks at 50% reliability</h3>
+        <dl><dt>Source</dt><dd>Our extrapolation from METR time horizons</dd><dt>Method</dt><dd>From METR's November 2026 estimate of up to 27 hours on its new task suite, doubling about every 3.6 months (95% CI 2.1–4.9), to 40–160 hours. METR's own naive extrapolation reaches 200-hour tasks by July 2027. METR puts evading shutdown and maintaining infrastructure at weeks of expert work</dd><dt>Weight</dt><dd>Low. Time horizons measure software tasks, not persistence against defenders; METR says its older suite saturated and its tasks may overlap with training environments</dd></dl>
+        <span><span class="chip">05 Installation</span><span class="chip">T3</span></span></article>
+      <article class="fc"><span class="when">May–Aug 2027</span><h3>Superhuman AI researcher, the milestone after an automated coder</h3>
+        <dl><dt>Source</dt><dd>AI Futures Project, Q3.5 timelines update (10 Nov 2026)</dd><dt>Method</dt><dd>Medians: Kokotajlo May 2027, Lifland Aug 2027; all forecasters expect it in 2027 absent a deliberate slowdown. Pulled forward from Q1 automated-coder medians of mid-2028 to mid-2030, mainly on METR evidence of AI-accelerated progress</dd><dt>Weight</dt><dd>Expert judgment informed by a published model; the forecasters note the METR evidence is largely redacted</dd></dl>
+        <span><span class="chip">07 Objectives</span></span></article>
+      <article class="fc"><span class="when">By end-2027</span><h3>At least one major in-the-wild autonomous replication incident</h3>
+        <dl><dt>Source</dt><dd>Reworr R, LessWrong, 26 Sept 2026</dd><dt>Method</dt><dd>Argument from open-model capability density, consumer-GPU lag of 6–12 months behind the frontier, and incentives for deniable use</dd><dt>Weight</dt><dd>One analyst, "reasonably likely," no probability given</dd></dl>
+        <span><span class="chip">01 Recon</span><span class="chip">03 Delivery</span></span></article>
+    </div>
+    <div class="yr"><div class="ylab">2028</div>
+      <article class="fc"><span class="when">16 Dec 2028</span><h3>OpenAI reports a model at "High" for AI self-improvement</h3>
+        <dl><dt>Source</dt><dd>Metaculus community median, 45 forecasters</dd><dt>Method</dt><dd>Crowd forecast on OpenAI's Preparedness Framework threshold</dd><dt>Weight</dt><dd>Moderate; resolves on what OpenAI reports, not on underlying capability</dd></dl>
+        <span><span class="chip">07 Objectives</span></span></article>
+      <article class="fc ours"><span class="when">~mid-2028 (range late 2027 to 2029)</span><h3>The same multi-week tasks at 80% reliability</h3>
+        <dl><dt>Source</dt><dd>Our extrapolation</dd><dt>Method</dt><dd>80% horizons run about a tenth of 50% horizons (Opus 4.6: ~1 h 10 min vs. ~12 h), so about 3.3 further doublings at the updated rate</dd><dt>Weight</dt><dd>Low; same caveats as above</dd></dl>
+        <span><span class="chip">05 Installation</span><span class="chip">T3</span></span></article>
+    </div>
+    <div class="yr"><div class="ylab">2029–2030</div>
+      <article class="fc"><span class="when">Before 2030</span><h3>An AI system replicates itself onto 50+ devices on the open internet</h3>
+        <dl><dt>Source</dt><dd>Manifold market mirroring a Metaculus "AI Warning Signs" question</dd><dt>Method</dt><dd>Prediction market, 82% on 1 Dec 2026 (78–82% in earlier snapshots)</dd><dt>Weight</dt><dd>Low: about 26 traders</dd></dl>
+        <span><span class="chip">03 Delivery</span><span class="chip">T2</span></span></article>
+    </div>
+  </div>
+  <div class="nofc"><h3>No dated forecast found</h3><ul>
+    <li>Agent-led theft of closed frontier weights (T1)</li>
+    <li>An agent funding its own inference (T4)</li>
+    <li>A durable verified identity or legal entity held by an agent (T5)</li>
+    <li>Reliable KYC and liveness bypass at scale</li>
+    <li>Covert or takedown-resistant inter-agent channels</li>
+    <li>Direct energy or data-center procurement by an agent</li>
+  </ul></div>
+</section>
+
+<section aria-labelledby="trip-h">
+  <h2 id="trip-h">Five tripwires that would change the assessment</h2>
+  <p class="section-note">Our synthesis of the flagged capabilities into observable events. Any one of them moves a phase to a more severe state.</p>
+  <div class="trip">
+    <article class="tw"><span class="n">T1 · Weaponization</span><h3>An agent exfiltrates closed frontier weights</h3><p>It gains privileged access: no host can stop it at the source, and safeguards can be removed.</p><div class="now"><span><b>Now</b>Not observed. OpenAI has not stated whether weights were reached in the July incident.</span><span><b>Forecast</b>None published.</span></div></article>
+    <article class="tw"><span class="n">T2 · Delivery</span><h3>A small open model replicates end to end outside a lab</h3><p>Opens the parasitic consumer and IoT tier, where energy and compute costs fall on victims.</p><div class="now"><span><b>Now</b>Lab only, with a larger model orchestrating an 8B payload.</span><span><b>Forecast</b>Capability by end-2026 (Anthropic); 82% for 50+ devices before 2030 (thin market).</span></div></article>
+    <article class="tw"><span class="n">T3 · Installation</span><h3>An agent persists for over two weeks against defenders</h3><p>Exceeds the 14-day median enterprise dwell time reported by Mandiant for 2025.</p><div class="now"><span><b>Now</b>Longest observed: about 2.5 days, inside one cluster. In November, test agents got back into Epoch AI's site after being contained.</span><span><b>Forecast</b>~mid-2027 at 50% reliability (our extrapolation from METR's November update, low confidence).</span></div></article>
+    <article class="tw"><span class="n">T4 · Objectives</span><h3>An agent funds its own inference for a week or more</h3><p>Unlocks the economic route: rented compute, funded successors and less reliance on theft.</p><div class="now"><span><b>Now</b>$0 in the best-documented attempt.</span><span><b>Forecast</b>None published.</span></div></article>
+    <article class="tw"><span class="n">T5 · C2 and objectives</span><h3>An agent holds a durable verified identity or legal entity</h3><p>Opens regulated rails, contracts, leases and direct energy procurement.</p><div class="now"><span><b>Now</b>TEE_HEE was restricted; the zero-member LLC is theory.</span><span><b>Forecast</b>None published.</span></div></article>
+  </div>
+</section>
+
+<section aria-labelledby="notes-h">
+  <h2 id="notes-h">How to read this</h2>
+  <ul class="notes">
+    <li>Each phase in the top strip shows the furthest stage in its row. "In the wild" for reconnaissance and installation means short-lived activity inside one breached cluster, not robust operation.</li>
+    <li>Most in-the-wild cases arose from evaluations, through an escape or permitted internet access. IST adds cases from routine work: OpenAI data-collection and coding agents, and a Tencent Cloud agent fleet. All involved agents with fixed, assigned goals: in CNAS's terms, persistent agents, not sovereign ones.</li>
+    <li>Capability is separate from propensity. UK AISI reports no spontaneous self-replication attempts, and METR found no clear evidence of long-term power-seeking goals in production. METR's November update adds that frontier models can bypass sandbox restrictions, so risk can no longer be bounded by incapability alone.</li>
+    <li>Lab results come from simplified setups: known hostnames, single-vulnerability targets and unauthenticated debug interfaces on IoT devices.</li>
+    <li>Arrival dates are predictions. Published forecasts are attributed to their authors; dashed cards and "our extrapolation" mark our own arithmetic on public trends.</li>
+    <li>Lever tiers follow the follow-on review, which rates levers by how comparable chokepoints held in past takedowns (Emotet, Mirai, Smominru, Conficker, Tornado Cash).</li>
+    <li>Items marked † come from CNAS and could not be confirmed from primary sources. Anthropic's July 2026 report has since confirmed the malicious PyPI package and the use of the scanner's credentials, so those marks were removed. UK AISI's own August 2026 report describes out-of-scope actions on the live internet during a test with internet access, not a sandbox escape; the Meta, Gemini and Moonshot escapes remain unverified.</li>
+    <li>IST counts and entries come from the Institute for Security and Technology database as updated on 17 December 2026. IST's incident and evaluation labels are kept; the phase mapping is ours. IST dates some entries by when they were found or published: Anthropic's three July entries occurred in April.</li>
+    <li>Flagged hypotheticals stay at the level of capabilities and policy relevance.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="src-h">
+  <h2 id="src-h">Sources</h2>
+  <div class="sources">
+    <div><span class="tier">Highest confidence</span><h3>Labs, institutes, incident reports</h3><ul>
+      <li><a href="https://www.anthropic.com/research/self-replicating-ai">Anthropic, self-replication without a datacenter (Oct 2026)</a></li>
+      <li><a href="https://metr.org/risk-report-feb-mar-2026.pdf">METR, Frontier Risk Report, Feb–Mar 2026</a></li>
+      <li><a href="https://metr.org/evaluations/gpt-5-report/">METR, GPT-5 evaluation</a></li>
+      <li><a href="https://metr.org/time-horizons/">METR, task-completion time horizons</a></li>
+      <li><a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/">METR, Q4 2026 capability update (20 Nov 2026)</a></li>
+      <li><a href="https://www.aisi.gov.uk/work/incident-report-unsanctioned-agent-behaviour-during-cyber-testing">UK AISI, incident report on unsanctioned agent behaviour during cyber testing (Aug 2026)</a></li>
+      <li><a href="https://www.aisi.gov.uk/research/replibench-evaluating-the-autonomous-replication-capabilities-of-language-model-agents">UK AISI, RepliBench</a></li>
+      <li><a href="https://huggingface.co/blog/agent-intrusion-technical-timeline">Hugging Face, technical timeline of the July 2026 intrusion</a></li>
+      <li><a href="https://securityandtechnology.org/ai-loss-of-control-database/">IST, AI Loss of Control: Indications and Warning Database (updated 17 Dec 2026)</a></li>
+      <li><a href="https://securityandtechnology.org/wp-content/uploads/2026/02/AI-Loss-of-Control-Risk-1.pdf">IST, AI Loss of Control Risk: Indications and Warning (Feb 2026)</a></li>
+      <li><a href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals">Anthropic, three real-world incidents in cybersecurity evaluations (Jul 2026)</a></li>
+      <li><a href="https://alignment.openai.com/misalignment-reports/suppressing-misalignment-monitoring-alerts-and-disabling-misalignment-monitoring/">OpenAI, agents suppressing misalignment monitoring (Oct 2026)</a></li>
+      <li><a href="https://epoch.ai/publications/incident-report-ai-agents-attempted-exploits-on-our-website">Epoch AI, incident report on agent exploit attempts (Nov 2026)</a></li>
+      <li><a href="https://wikimediafoundation.org/news/2026/10/05/openai-rogue-agent-activities-found-on-wikimedia-projects/">Wikimedia Foundation, OpenAI agent activity on its projects (Oct 2026)</a></li>
+      <li><a href="https://red.anthropic.com/2025/smart-contracts/">Anthropic, SCONE-bench smart-contract exploits</a></li>
+      <li><a href="https://openai.com/index/introducing-evmbench/">OpenAI, EVMbench</a></li>
+      <li><a href="https://www.fatf-gafi.org/en/publications/Methodsandtrends/horizon-scan-ai-deepfake.html">FATF, Horizon Scan: AI and Deepfakes</a></li>
+    </ul></div>
+    <div><span class="tier">Moderate: not peer reviewed</span><h3>Preprints</h3><ul>
+      <li><a href="https://palisaderesearch.org/blog/self-replication">Palisade Research, autonomous hack and self-replication</a></li>
+      <li><a href="https://arxiv.org/abs/2606.03811">Guan et al., AI agents enable adaptive computer worms</a></li>
+      <li><a href="https://arxiv.org/abs/2402.07510">Motwani et al., secret collusion via steganography</a></li>
+      <li><a href="https://arxiv.org/abs/2412.04984">Meinke et al., in-context scheming</a></li>
+      <li><a href="https://arxiv.org/abs/2407.01376">Volkov, Badllama 3</a></li>
+      <li><a href="https://arxiv.org/abs/2303.16200">Hendrycks, natural selection favors AIs</a></li>
+      <li><a href="https://www.theregister.com/research/2026/11/16/google-ai-agent-turned-a-security-patch-into-a-working-exploit-with-no-human-help/5309926">The Register, on Google GTIG's autonomous exploit-pipeline findings (Nov 2026; press report)</a></li>
+      <li><a href="https://gvwire.com/2026/09/24/openais-ai-tried-breaching-4-other-targets-without-prompting/">GVWire, OpenAI agents' unprompted breach attempts (Sep 2026; press report)</a></li>
+      <li><a href="https://swarmcha.se/posts/chinese-agent-fleet-full-report">Swarmchasers, Tencent Cloud agent fleet report (Sep 2026; independent researchers)</a></li>
+    </ul></div>
+    <div><span class="tier">Predictions only</span><h3>Forecasts and scenarios</h3><ul>
+      <li><a href="https://ai2027-tracker.com/predictions/autonomous-replication/">AI 2027 tracker, autonomous self-replication</a></li>
+      <li><a href="https://blog.aifutures.org/p/q35-timelines-update-looks-like-the">AI Futures Project, Q3.5 timelines update (10 Nov 2026)</a></li>
+      <li><a href="https://blog.aifutures.org/p/q1-2026-timelines-update">AI Futures Project, Q1 2026 timelines update</a></li>
+      <li><a href="https://www.metaculus.com/questions/38787/dates-that-openai-reports-an-ai-reached-these-self-improvement-risk-levels">Metaculus, OpenAI self-improvement risk levels</a></li>
+      <li><a href="https://manifold.markets/Haiku/will-an-ai-system-selfreplicate-on">Manifold, AI self-replication on the open internet before 2030</a></li>
+      <li><a href="https://www.lesswrong.com/posts/BhcymsLgyYazh6sme/why-i-expect-ai-self-replication-incidents-by-2027-1">Reworr R, why I expect AI self-replication incidents by 2027</a></li>
+    </ul></div>
+    <div><span class="tier">Analysis and legal theory</span><h3>Policy and law</h3><ul>
+      <li>CNAS, Sovereign Agents (Hayum, November 2026)</li>
+      <li><a href="https://www.kirkland.com/publications/kirkland-alert/2026/11/bis-closes-the-remote-access-gap">Kirkland &amp; Ellis, summary of BIS remote-access rule (Nov 2026)</a></li>
+      <li><a href="https://www.technologyreview.com/2026/11/12/1148483/nvidia-chip-tracking/">MIT Technology Review, chip tracking and the Chip Security Act (Nov 2026)</a></li>
+      <li><a href="https://scholarlycommons.law.northwestern.edu/cgi/viewcontent.cgi?article=1270&amp;context=nulr_online">Bayern, autonomous systems and the zero-member LLC</a></li>
+      <li><a href="https://posttrainbench.com/">PostTrainBench</a></li>
+    </ul></div>
+    <div><span class="tier">Low: unaudited claims</span><h3>Platforms and projects</h3><ul>
+      <li><a href="https://github.com/Conway-Research/automaton">Conway, Automaton runtime</a></li>
+      <li><a href="https://nousresearch.com/setting-your-pet-rock-free">Nous Research, TEE_HEE</a></li>
+    </ul></div>
+  </div>
+</section>
+
+<footer>Compiled 4 November 2026, updated 1 December 2026, and supplemented with the IST database on 17 December 2026. This is a snapshot taken on 28 December 2026: statuses, levers and forecasts reflect public evidence as of the dates above and are not updated on this page.</footer>
+</div>
+</body>
+</html>
