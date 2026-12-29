@@ -1,0 +1,9 @@
+[
+{"rule": "California AB 1", "level": "State", "kind": "Proposed", "standard_hours": 24, "urgent_hours": 1, "url": "https://bauer-kahan.asmdc.org/assure-act-ai-safety-standards-uniform-review-and-enforcement-act"},
+{"rule": "FRONTIER Act (H.R. 9925)", "level": "Federal", "kind": "Proposed", "standard_hours": 72, "urgent_hours": 24, "url": "https://www.congress.gov/bill/119th-congress/house-bill/9925"},
+{"rule": "New York RAISE Act", "level": "State", "kind": "Law", "standard_hours": 72, "urgent_hours": 24, "url": "https://fpf.org/blog/the-raise-act-vs-sb-53-a-tale-of-two-frontier-ai-laws/"},
+{"rule": "Illinois SB 315", "level": "State", "kind": "Law", "standard_hours": 72, "urgent_hours": 24, "url": "https://www.crowell.com/en/insights/client-alerts/illinois-imposes-transparency-and-safety-obligations-on-frontier-ai-systems"},
+{"rule": "Texas HB 1201", "level": "State", "kind": "Proposed", "standard_hours": 72, "urgent_hours": 24, "url": "https://www.multistate.ai/updates/vol-117-texas-ai-legislation-2027"},
+{"rule": "AI Incident Reporting Act (H.R. 9477)", "level": "Federal", "kind": "Proposed", "standard_hours": 168, "urgent_hours": null, "url": "https://www.congress.gov/bill/119th-congress/house-bill/9477"},
+{"rule": "California SB 53", "level": "State", "kind": "Law", "standard_hours": 360, "urgent_hours": 24, "url": "https://fpf.org/blog/the-raise-act-vs-sb-53-a-tale-of-two-frontier-ai-laws/"}
+]
