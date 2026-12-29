@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How many AI researchers, and by when</title>
+<meta name="description" content="Personal estimates of AI human researcher equivalents compared with published forecasts, 2026 to 2030, with US, China and Europe compute capacity lines and milestone timelines.">
+<link rel="canonical" href="https://ronarager.github.io/ai-researcher-forecast/">
+<meta property="og:title" content="How many AI researchers, and by when">
+<meta property="og:description" content="Personal estimates of AI human researcher equivalents compared with published forecasts, 2026 to 2030, with US, China and Europe compute capacity lines and milestone timelines.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ronarager.github.io/ai-researcher-forecast/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F6FAF7; --panel:#FFFFFF; --ink:#13233A; --ink2:#4A5A6E;
+  --grid:#CFE5D8; --grid-strong:#94C4AB; --rule:#D5E3DB;
+  --yours:#C4302B; --pub:#1D55A6; --phys:#8E610A; --skeptic:#66707A;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E1A1D; --panel:#132327; --ink:#E6EEE9; --ink2:#9FB0AB;
+    --grid:#1B3431; --grid-strong:#2F5A52; --rule:#22363A;
+    --yours:#FF7B72; --pub:#7DB0FF; --phys:#E2B04A; --skeptic:#9AA4AC;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E1A1D; --panel:#132327; --ink:#E6EEE9; --ink2:#9FB0AB;
+  --grid:#1B3431; --grid-strong:#2F5A52; --rule:#22363A;
+  --yours:#FF7B72; --pub:#7DB0FF; --phys:#E2B04A; --skeptic:#9AA4AC;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Barlow","Helvetica Neue",Arial,sans-serif;font-size:17px;line-height:1.55}
+main{max-width:1080px;margin:0 auto;padding:clamp(20px,5vw,56px) clamp(16px,4vw,40px) 80px}
+h1,h2,h3{font-family:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(2.4rem,7vw,4.4rem);letter-spacing:-0.01em;max-width:14ch}
+h2{font-size:clamp(1.6rem,3.6vw,2.2rem);margin-top:72px}
+h3{font-size:1.15rem;margin:28px 0 6px}
+p{max-width:68ch;margin:12px 0}
+.dek{font-size:1.2rem;color:var(--ink2);margin-top:18px}
+.meta{color:var(--ink2);font-size:.95rem}
+a{color:var(--pub)}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--pub);outline-offset:2px}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 12px}
+.filters button{font:inherit;font-size:.95rem;font-weight:500;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1.5px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
+.c-yours{background:var(--yours)} .c-pub{background:var(--pub)} .c-phys{background:var(--phys)} .c-skeptic{background:var(--skeptic)} .c-meas{background:var(--ink)}
+
+#chartA{position:relative;background:var(--panel);border:1.5px solid var(--grid-strong);border-radius:6px;overflow:hidden}
+#chartA svg{display:block}
+.ax{font-size:12px;fill:var(--ink2);font-family:"Barlow",Arial,sans-serif}
+.lb{font-size:12.5px;font-weight:500;font-family:"Barlow",Arial,sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.f-yours{fill:var(--yours)} .f-pub{fill:var(--pub)} .f-phys{fill:var(--phys)} .f-skeptic{fill:var(--skeptic)} .f-meas{fill:var(--ink)}
+.s-phys{stroke:var(--phys)} .s-skeptic{stroke:var(--skeptic)}
+.mk{cursor:pointer}
+#tip{position:absolute;display:none;width:260px;padding:12px 14px;background:var(--ink);color:var(--paper);border-radius:6px;font-size:.9rem;line-height:1.4;pointer-events:none;z-index:2}
+#tip b{display:block;font-size:1rem;margin-bottom:2px}
+#tip span{display:block;opacity:.8;margin-top:6px}
+.hint{font-size:.9rem;color:var(--ink2);margin-top:8px}
+
+.list{margin:20px 0 0;padding:0;list-style:none;border-top:1.5px solid var(--rule)}
+.list li{display:grid;grid-template-columns:14px minmax(0,1.1fr) minmax(0,.7fr) minmax(0,2fr);gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:.95rem;align-items:baseline}
+.list .n{font-weight:600;font-variant-numeric:tabular-nums}
+.list .d{color:var(--ink2)}
+@media (max-width:700px){.list li{grid-template-columns:14px 1fr auto}.list .d{grid-column:2 / -1}}
+
+.tl{margin-top:24px}
+.axis,.row .track{position:relative}
+.axis{height:22px;font-size:12px;color:var(--ink2)}
+.axis span{position:absolute;transform:translateX(-50%)}
+.axis span:first-child{transform:none}
+.grp{font-family:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;font-weight:600;font-size:1.05rem;margin:26px 0 4px;display:flex;align-items:center;gap:8px}
+.row{display:grid;grid-template-columns:320px 1fr;gap:6px 20px;padding:10px 0;border-bottom:1px solid var(--rule);align-items:center}
+.lay{display:grid;grid-template-columns:320px 1fr;gap:0 20px}
+.who b{display:block;font-weight:600;font-size:.98rem}
+.who span{display:block;color:var(--ink2);font-size:.9rem;line-height:1.35}
+.track{height:26px;border-radius:3px;background-color:var(--panel);background-image:linear-gradient(to right,var(--grid-strong) 1px,transparent 1px);background-size:11.1111% 100%;border-right:1px solid var(--grid-strong)}
+.now{position:absolute;top:-4px;bottom:-4px;width:0;border-left:1.5px dashed var(--ink2);left:10.67%}
+.m{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;background:currentColor}
+.m.circle{border-radius:50%}
+.m.diamond{transform:rotate(45deg);width:11px;height:11px;margin:-5.5px 0 0 -5.5px}
+.m.tick{width:3px;height:18px;margin:-9px 0 0 -1.5px}
+.m.ghost{opacity:.32}
+.bar{position:absolute;top:50%;height:9px;margin-top:-4.5px;border-radius:5px;background:currentColor;opacity:.85;min-width:6px}
+.bar.soft{opacity:.35}
+.bar.open{border-radius:5px 0 0 5px;-webkit-mask-image:linear-gradient(to right,#000 40%,transparent);mask-image:linear-gradient(to right,#000 40%,transparent)}
+.off{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:600}
+.t-yours{color:var(--yours)} .t-pub{color:var(--pub)} .t-phys{color:var(--phys)} .t-skeptic{color:var(--skeptic)}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.9rem;color:var(--ink2);margin-top:14px}
+.key i{display:inline-block;position:relative;width:16px;height:14px;vertical-align:-2px;margin-right:4px;color:var(--ink2)}
+.key i .m{left:50%}
+@media (max-width:760px){.row,.lay{grid-template-columns:1fr}.lay>div:first-child{display:none}}
+
+.fix{margin:20px 0 0;padding:0;list-style:none;counter-reset:none;border-top:1.5px solid var(--rule)}
+.fix li{padding:14px 0;border-bottom:1px solid var(--rule);max-width:80ch}
+.fix b{font-weight:600}
+.src{columns:2;column-gap:40px;padding-left:18px;font-size:.95rem}
+.src li{break-inside:avoid;margin-bottom:6px}
+@media (max-width:700px){.src{columns:1}}
+footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule);color:var(--ink2);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>How many AI researchers, and by when</h1>
+    <p class="dek">Your compute-based estimates plotted against published forecasts on semi-log paper. Each heavy horizontal line is ten times the one below it.</p>
+    <p class="meta">Updated 16 December 2026 from your notes, two research reviews and December 2026 reporting.</p>
+  </header>
+
+  <section aria-labelledby="hA">
+    <h2 id="hA">How many researcher-equivalents could run at once</h2>
+    <p>Counts are concurrent AI instances or human researcher equivalents (HRE), as each source states them. They are not strictly the same unit: most published figures count copies and then apply a speed multiplier separately. The dashed lines show each region's projected AI power capacity multiplied by your 0.5M HRE per GW.</p>
+    <div class="filters" id="filters" role="group" aria-label="Show or hide series">
+      <button aria-pressed="true" data-g="yours"><span class="sw c-yours"></span>Your estimates</button>
+      <button aria-pressed="true" data-g="pub"><span class="sw c-pub"></span>Published forecasts</button>
+      <button aria-pressed="true" data-g="meas"><span class="sw c-meas"></span>December 2026 evidence</button>
+      <button aria-pressed="true" data-g="phys"><span class="sw c-phys"></span>Power and fleet checks</button>
+    </div>
+    <div id="chartA"><div id="tip" role="status"></div></div>
+    <p class="hint">Select any marker for the source and assumptions. The regional lines are listed at the end of the table below.</p>
+    <ul class="list" id="listA"></ul>
+  </section>
+
+  <section aria-labelledby="hB">
+    <h2 id="hB">When each milestone is forecast</h2>
+    <p>Dates are each source's stated median or target. The dashed line marks today.</p>
+    <div class="key" aria-hidden="true">
+      <span><i><b class="m circle"></b></i>Automated AI coder or researcher</span>
+      <span><i><b class="m diamond"></b></i>AGI</span>
+      <span><i><b class="m"></b></i>Superintelligence</span>
+      <span><i><b class="m tick"></b></i>Other milestone</span>
+      <span><i><b class="m circle ghost"></b></i>Superseded forecast</span>
+    </div>
+    <div class="tl" id="chartB"></div>
+  </section>
+
+  <section aria-labelledby="hC">
+    <h2 id="hC">When a human stops adding performance to the cluster</h2>
+    <p>This is a synthesis from the second research review, not a published forecast. It concerns raw performance only. Oversight and accountability are a separate question, and the case for keeping humans there gets stronger as models get harder to monitor.</p>
+    <div class="tl" id="chartC"></div>
+  </section>
+
+  <section aria-labelledby="hD">
+    <h2 id="hD">What changed from your notes</h2>
+    <ul class="fix">
+      <li><b>300 HRE in September.</b> Plotted as written. Fleet arithmetic from Epoch AI's estimate (about 1.9 GW and 1.7M H100-equivalents at the end of 2025) gives 100K to 10M concurrent streams. At your direction that is cut by 100x, to 1K to 100K, because today's models are weaker and less efficient than a true researcher-equivalent. The 100x factor is your assumption rather than a sourced figure.</li>
+      <li><b>December evidence supports the 100x discount.</b> Anthropic reports about 43,000 agents running at once in October, yet Claude is fully autonomous in no measured area of its AI R&amp;D. That works out to roughly 10 to 100 agents per HRE. Epoch's 20–40M global agent capacity matches your 0.5M per GW, so your ratio effectively counts one agent as one HRE.</li>
+      <li><b>Amodei, 50M by 2028.</b> He wrote "millions of instances" at 10 to 100 times human speed, around 2027. The 50 to 150M figure is shown as yours.</li>
+      <li><b>Organization-level AI is OpenAI's Level 5.</b> Level 4 is Innovators. The timeline uses L5.</li>
+      <li><b>60 GW looks right for late 2027.</b> I previously called it a late-decade figure, using a 5 GW baseline for 2025 from EPRI and Epoch AI's 2025 report. Newer estimates from Bruegel and Europe 2031 (September 2026) put US AI capacity at about 17 GW in 2025, 35 GW in 2026 and 61 GW in 2027, which fits Epoch's count of 19.8M H100-equivalents delivered to the US by mid-2026. The US line moved up to match, and the 3 GW cap only makes sense per lab.</li>
+      <li><b>50 to 150M per lab still conflicts with your power ratio.</b> At 0.5M HRE per GW it needs 100 to 300 GW per lab, more than the whole US is projected to have in 2028 (about 60 to 105 GW). It sits above the US line for that reason.</li>
+      <li><b>China and Europe.</b> Both lines use the same source and ratio as the US line. China has about 5 GW (11% of the world) and Europe about 2 GW (5%). Neither region's labs publish agent counts, so no measured points exist for them.</li>
+      <li><b>Capacity restrictions.</b> US state and local limits and China's datacenter scrutiny were already under way in 2025 and 2026, while US federal policy has pushed to build faster.</li>
+      <li><b>Recent events.</b> The fast model is Jev from TypeSafe (15 Sept), which returns decisions rather than tokens, so 2,200 tokens per second does not apply. The 10,000-agent maths result used an unreleased model, concerns the forced Navier–Stokes equations, and is disputed.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="hE">
+    <h2 id="hE">Sources</h2>
+    <ul class="src">
+      <li><a href="https://situational-awareness.ai/">Aschenbrenner, Situational Awareness</a> (June 2024)</li>
+      <li><a href="https://darioamodei.com/machines-of-loving-grace">Amodei, Machines of Loving Grace</a> (Oct 2024)</li>
+      <li><a href="https://ai-2027.com/">AI 2027</a> (April 2025)</li>
+      <li><a href="https://blog.aifutures.org/p/q25-2026-timelines-update-uplift">AI Futures Project, Q2.5 timelines update</a> (2026)</li>
+      <li><a href="https://blog.aifutures.org/p/q35-timelines-update-looks-like-the">AI Futures Project, Q3.5 timelines update</a> (Nov 2026)</li>
+      <li><a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment">METR, assessment of Anthropic's AI R&amp;D acceleration</a> (Nov 2026)</li>
+      <li><a href="https://mlq.ai/news/anthropic-says-43000-claude-agents-now-run-at-once-versus-5300-staff/">Anthropic Institute agent-scaling report, coverage</a> (Dec 2026)</li>
+      <li><a href="https://epoch.ai/publications/estimating-the-agent-population">Epoch AI, How many AI agents could we run?</a> (Oct 2026)</li>
+      <li><a href="https://epoch.ai/data/ai-chip-imports-documentation">Epoch AI, AI chip imports</a> (Oct 2026)</li>
+      <li><a href="https://epoch.ai/publications/huawei-horinger-china-compute-gap">Epoch AI, Huawei Horinger and China's compute gap</a> (Nov 2026)</li>
+      <li><a href="https://www.bruegel.org/policy-brief/how-can-europe-address-its-pressing-ai-compute-infrastructure-shortfall">Bruegel, Europe's AI compute shortfall</a> (Sept 2026)</li>
+      <li><a href="https://origotech.dev/articles/china-ai-compute-double-2027-65-percent-us-chips/">IFP estimate of China's accessible compute, coverage</a> (Nov 2026)</li>
+      <li><a href="https://epoch.ai/publications/can-ai-scaling-continue-through-2030">Epoch AI, Can AI scaling continue through 2030?</a></li>
+      <li><a href="https://metr.org/">METR time-horizon measurements</a></li>
+      <li><a href="https://www.metaculus.com/questions/3479/date-weakly-general-ai-is-publicly-known/">Metaculus, weakly general AI</a></li>
+      <li><a href="https://www.metaculus.com/questions/5121/when-will-the-first-general-ai-system-be-devised-tested-and-publicly-announced/">Metaculus, first general AI</a></li>
+      <li><a href="https://www.dwarkesh.com/p/ege-tamay">Erdil and Besiroglu interview</a> (April 2025)</li>
+      <li><a href="https://arxiv.org/pdf/2602.21012">International AI Safety Report 2026</a></li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Agent counts and automation indices are self-reported by the labs and not comparable across them; METR's audit is the main independent check. The regional lines use Bruegel and Europe 2031 capacity estimates at the end of each year, and from 2027 they assume announced projects are built. Chinese chips deliver less compute per watt, which would lower China's line; counting compute China rents abroad would raise it. "Millions" is drawn as 1M to 10M, which is a plotting choice.</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+var RATIO=5e5;
+var A=[
+ {g:'yours',t:2026.71,lo:300,hi:300,who:'Your notes',when:'Sept 2026',n:'300',label:'300 in Sept, as written',la:'s',lv:230,d:'GPT-7 assumed to be one HRE at double GPT-6 cost. Likely missing a "K": your inputs imply hundreds of thousands.'},
+ {g:'phys',t:2026.71,lo:1e3,hi:1e5,who:'Recomputed from Epoch fleet data, less 100x',when:'Sept 2026',n:'1K–100K',label:'Recomputed, less 100x: 1K–100K',la:'s',lv:600,d:'Fleet arithmetic (OpenAI at about 1.9 GW and 1.7M H100e, 35% utilization, half for inference) gives 100K to 10M concurrent streams. Divided by 100 because today’s models are weaker and less efficient than a true researcher-equivalent. The 100x factor is your assumption, not a sourced figure.'},
+ {g:'meas',t:2026.79,lo:4.3e4,hi:4.3e4,who:'Anthropic, self-reported',when:'Oct 2026',n:'43K agents',label:'Anthropic: 43K agents (Oct)',la:'s',d:'About 43,000 Claude agents ran at once on Anthropic’s most-used internal platform, about 8 per employee, up from 30,000 in August. These are agents, not HRE: Claude leads 26% of Anthropic’s AI R&D work and is fully autonomous in none. Anthropic Institute report, 15 Dec 2026.'},
+ {g:'meas',t:2026.96,lo:1e3,hi:1e4,who:'Estimated HRE, top labs combined',when:'Dec 2026',n:'1K–10K HRE',label:'Est. HRE now, top labs: 1K–10K',la:'s',lv:3e3,d:'Extrapolated from METR’s estimate that Anthropic is progressing about twice its historical rate (plausible range 1.3x to 3x), with about 80% of that due to AI, applied to research headcounts the labs do not publish. Under a strict end-to-end definition the count is about zero.'},
+ {g:'pub',t:2026.99,lo:2e7,hi:4e7,who:'Epoch AI',when:'End 2026, global',n:'20–40M agents',label:'Epoch AI: 20–40M agent capacity',la:'s',lv:6.38e7,d:'AI memory shipped through 2026 could run 20 to 40 million concurrent frontier-model agents once deployed, rising to 50 to 101 million with 2027 shipments. That is a hardware ceiling, not usage, and close to your 0.5M per GW applied to roughly 45 GW of global capacity.'},
+ {g:'pub',t:2027.95,lo:1e6,hi:1e7,who:'Dario Amodei',when:'End of 2027',n:'Millions',label:'Amodei: millions of instances',la:'s',lv:1.3e6,d:'"Millions of instances" at 10 to 100x human speed; a country of geniuses in a datacenter. Machines of Loving Grace, Oct 2024.'},
+ {g:'pub',t:2027.5,lo:2e5,hi:2e5,who:'AI 2027, Agent-3',when:'Mid 2027',n:'200K copies',label:'Agent-3: 200K at 30x',la:'e',d:'200,000 copies at 30x speed, yet only a 4 to 5x R&D speedup because of experiment and coordination bottlenecks.'},
+ {g:'pub',t:2027.71,lo:3e5,hi:3e5,who:'AI 2027, Agent-4',when:'Late 2027',n:'300K copies',label:'AI 2027 Agent-4: 300K at 50x',la:'s',d:'300,000 copies at about 50x human thinking speed in the original April 2025 scenario.'},
+ {g:'pub',t:2027.5,lo:1e8,hi:2e8,who:'Leopold Aschenbrenner',when:'Around 2027',n:'100–200M',label:'Aschenbrenner: 100–200M at 10–100x',la:'e',d:'About 100M human-equivalents; his own token arithmetic gives about 200M. Situational Awareness, June 2024.'},
+ {g:'yours',t:2027.71,lo:2.5e4,hi:5e4,who:'Your notes',when:'Sept 2027',n:'25–50K',label:'Yours: 25–50K swarms',la:'s',d:'HRE swarms possible by September 2027. Anthropic already runs 43,000 agents at once, but that is a count of agents, not HRE.'},
+ {g:'yours',t:2028.5,lo:5e7,hi:1.5e8,who:'Your notes',when:'2028, per lab',n:'50–150M',label:'Yours: 50–150M per lab',la:'s',d:'Agent serving streams from 50K to 200K base instances. At your 0.5M HRE per GW this needs 100 to 300 GW per lab, more than the whole US’s projected 60 to 105 GW across 2027 and 2028.'},
+ {g:'yours',t:2028.84,lo:1.5e6,hi:1.5e6,who:'Your notes',when:'Nov 2028, US',n:'1.5M',label:'Yours: 1.5M if US capped at 3 GW',la:'s',d:'If building stops next year and capacity is limited to 3 GW by the 2028 election. The US already had about 35 GW of AI capacity at the end of 2026, so a 3 GW cap only makes sense per lab (OpenAI had about 1.9 GW at the end of 2025).'},
+ {g:'yours',t:2028.84,lo:3e7,hi:3e7,who:'Your notes',when:'Nov 2028, US',n:'30M',label:'Yours: 30M with 60 GW',la:'s',d:'Assumes 60 GW available in the US. Bruegel and Europe 2031 project about 61 GW at the end of 2027, so this is plausible on power.'},
+ {g:'yours',t:2029.5,lo:5e9,hi:1e10,who:'Your notes',when:'2029, global bull case',n:'5–10B',label:'Yours: 5–10B global bull case',la:'e',lv:3e9,d:'Worldwide capacity with no restrictions at all. Global AI power is projected at roughly 200 GW by the end of 2029 if announced projects are built, about 100M at your ratio, so this needs inference to get 50 to 100 times cheaper.'}
+];
+var L=[
+ {k:'US',lab:'US capacity',dash:'7 5',pos:'above',v:[[2026,17.27],[2027,35.28],[2028,61.25],[2029,104.37],[2030,146.56]],d:'About 35 GW of operational AI capacity at the end of 2026, 78% of the world’s. Replaces the earlier 5 GW baseline, which newer data contradicts.'},
+ {k:'China',lab:'China capacity',dash:'2 4',pos:'above',v:[[2026,2.53],[2027,4.95],[2028,9.84],[2029,19.11],[2030,28.98]],d:'About 5 GW at the end of 2026, 11% of the world’s. Epoch counts 2.6M H100e delivered to China by mid-2026 (range 1.9M to 4.2M). Chinese chips deliver about 40% of the compute per watt of leading US sites, which would lower this line; IFP’s estimate of 4.6M H100e including smuggled chips and rented overseas cloud would raise it.'},
+ {k:'Europe',lab:'Europe capacity',dash:'10 3 2 3',pos:'below',v:[[2026,1.43],[2027,2.07],[2028,5.17],[2029,11.76],[2030,12.83]],d:'About 2 GW at the end of 2026, about 5% of the world’s, counting the UK and Norway. The EU’s planned AI gigafactories add roughly 750 MW in total. Some of the capacity belongs to US cloud providers.'}
+];
+function val(v,t){
+  if(t<=v[0][0])return v[0][1];
+  for(var i=1;i<v.length;i++){if(t<=v[i][0]){var a=v[i-1],b=v[i],f=(t-a[0])/(b[0]-a[0]);return a[1]*Math.pow(b[1]/a[1],f)}}
+  return v[v.length-1][1];
+}
+function fmt(x){return x>=1e7?Math.round(x/1e6)+'M':(x/1e6).toFixed(1)+'M'}
+var hidden={};
+var wrap=document.getElementById('chartA'),tip=document.getElementById('tip');
+var YL=['100','1K','10K','100K','1M','10M','100M','1B','10B'];
+function drawA(){
+  var w=wrap.clientWidth,narrow=w<680,H=narrow?440:540,ml=44,mr=narrow?14:22,mt=18,mb=30,t0=2026.5,t1=2030;
+  var X=function(t){return ml+(t-t0)/(t1-t0)*(w-ml-mr)},Y=function(v){return mt+(10-Math.log10(v))/8*(H-mt-mb)};
+  var s='<svg width="'+w+'" height="'+H+'" role="img" aria-label="Log-scale chart of researcher-equivalent and agent counts, 2026 to 2030, with US, China and Europe capacity lines. Full data is listed below the chart.">';
+  for(var d=2;d<10;d++)for(var m=1;m<10;m++){var y=Y(m*Math.pow(10,d));s+='<line x1="'+ml+'" x2="'+(w-mr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--'+(m==1?'grid-strong':'grid')+')" stroke-width="'+(m==1?1.2:0.7)+'"/>'}
+  s+='<line x1="'+ml+'" x2="'+(w-mr)+'" y1="'+Y(1e10)+'" y2="'+Y(1e10)+'" stroke="var(--grid-strong)" stroke-width="1.2"/>';
+  for(var i=0;i<9;i++)s+='<text class="ax" x="'+(ml-6)+'" y="'+(Y(Math.pow(10,i+2))+4)+'" text-anchor="end">'+YL[i]+'</text>';
+  for(var yr=2027;yr<=2030;yr++){var x=X(yr);s+='<line x1="'+x+'" x2="'+x+'" y1="'+mt+'" y2="'+(H-mb)+'" stroke="var(--grid-strong)" stroke-width="1.2"/><text class="ax" x="'+x+'" y="'+(H-10)+'" text-anchor="'+(yr==2030?'end':'middle')+'">'+yr+'</text>'}
+  var xn=X(2026.96);s+='<line x1="'+xn+'" x2="'+xn+'" y1="'+mt+'" y2="'+(H-mb)+'" stroke="var(--ink2)" stroke-dasharray="4 4" stroke-width="1.2"/><text class="ax" x="'+(xn+5)+'" y="'+Y(3e8)+'">Today</text>';
+  if(!hidden.phys){
+    var yp=Y(8.2e9);s+='<line class="s-skeptic" x1="'+ml+'" x2="'+(w-mr)+'" y1="'+yp+'" y2="'+yp+'" stroke-dasharray="7 5" stroke-width="1.5"/><text class="lb f-skeptic" x="'+(ml+8)+'" y="'+(yp+17)+'">World population, 8.2B</text>';
+    L.forEach(function(ln){
+      var pts=[t0,2027,2028,2029,t1].map(function(t){return X(t).toFixed(1)+','+Y(RATIO*val(ln.v,t)).toFixed(1)}).join(' ');
+      s+='<polyline class="s-phys" fill="none" stroke-width="2" stroke-dasharray="'+ln.dash+'" points="'+pts+'"/>';
+      var ye=Y(RATIO*val(ln.v,t1));
+      s+='<text class="lb f-phys" x="'+(X(t1)-6)+'" y="'+(ln.pos=='above'?ye-8:ye+19)+'" text-anchor="end">'+(narrow?ln.k:ln.lab)+'</text>';
+    });
+  }
+  A.forEach(function(it,i){
+    if(hidden[it.g])return;
+    var x=X(it.t),mid=Math.sqrt(it.lo*it.hi),al=it.who+', '+it.when+': '+it.n;
+    if(it.lo==it.hi)s+='<circle class="mk f-'+it.g+'" data-i="'+i+'" tabindex="0" role="button" aria-label="'+al+'" cx="'+x+'" cy="'+Y(mid)+'" r="6.5" stroke="var(--panel)" stroke-width="1.5"/>';
+    else{var ya=Y(it.hi),yb=Y(it.lo),h=Math.max(yb-ya,12);s+='<rect class="mk f-'+it.g+'" data-i="'+i+'" tabindex="0" role="button" aria-label="'+al+'" x="'+(x-5.5)+'" y="'+(ya-(h-(yb-ya))/2)+'" width="11" height="'+h+'" rx="5.5" stroke="var(--panel)" stroke-width="1.5"/>'}
+    if(!narrow){var e=it.la=='e',dx=it.ldx!=null?it.ldx:(e?-12:12);s+='<text class="lb f-'+it.g+'" x="'+(x+dx)+'" y="'+(Y(it.lv||mid)+4)+'" text-anchor="'+(e?'end':'start')+'">'+it.label+'</text>'}
+  });
+  s+='</svg>';
+  var old=wrap.querySelector('svg');if(old)old.remove();
+  wrap.insertAdjacentHTML('afterbegin',s);
+}
+function showTip(el){
+  var it=A[+el.getAttribute('data-i')],b=el.getBBox(),w=wrap.clientWidth,h=wrap.clientHeight;
+  tip.innerHTML='<b>'+it.who+'</b>'+it.when+': '+it.n+'<span>'+it.d+'</span>';
+  tip.style.display='block';
+  var left=Math.min(Math.max(b.x+b.width/2-130,6),w-266),top=b.y+b.height+10;
+  if(top+tip.offsetHeight>h-6)top=Math.max(b.y-tip.offsetHeight-10,6);
+  tip.style.left=left+'px';tip.style.top=top+'px';
+}
+wrap.addEventListener('pointerover',function(e){if(e.target.classList&&e.target.classList.contains('mk'))showTip(e.target)});
+wrap.addEventListener('pointerout',function(e){if(e.target.classList&&e.target.classList.contains('mk')&&e.pointerType=='mouse')tip.style.display='none'});
+wrap.addEventListener('focusin',function(e){if(e.target.classList&&e.target.classList.contains('mk'))showTip(e.target)});
+wrap.addEventListener('focusout',function(){tip.style.display='none'});
+document.addEventListener('click',function(e){if(e.target.classList&&e.target.classList.contains('mk'))showTip(e.target);else tip.style.display='none'});
+function listA(){
+  var rows=A.slice().sort(function(a,b){return a.t-b.t});
+  var h=rows.map(function(it){return hidden[it.g]?'':'<li><span class="sw c-'+it.g+'"></span><span><b>'+it.who+'</b><br>'+it.when+'</span><span class="n">'+it.n+'</span><span class="d">'+it.d+'</span></li>'}).join('');
+  if(!hidden.phys)h+=L.map(function(ln){return '<li><span class="sw c-phys"></span><span><b>'+ln.lab+' line</b><br>End 2026 to end 2029</span><span class="n">'+fmt(RATIO*ln.v[1][1])+' → '+fmt(RATIO*ln.v[4][1])+'</span><span class="d">'+ln.d+' Multiplied by your 0.5M HRE per GW.</span></li>'}).join('');
+  document.getElementById('listA').innerHTML=h;
+}
+document.getElementById('filters').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var on=b.getAttribute('aria-pressed')=='true';b.setAttribute('aria-pressed',on?'false':'true');hidden[b.dataset.g]=on;drawA();listA();
+});
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(drawA,120)});
+drawA();listA();
+
+var T0=2026,T1=2035;
+function P(t){return Math.max(0,Math.min(100,(t-T0)/(T1-T0)*100))}
+function axis(){var s='<div class="lay"><div></div><div class="axis">';for(var y=T0;y<T1;y+=(window.innerWidth<520?2:1))s+='<span style="left:'+P(y)+'%">'+y+'</span>';return s+'</div></div>'}
+function row(g,r){
+  var s='<div class="row"><div class="who"><b>'+r.who+'</b><span>'+r.sum+'</span></div><div class="track t-'+g+'"><div class="now"></div>';
+  (r.m||[]).forEach(function(m){
+    if(m.off)s+='<span class="off">'+m.off+'</span>';
+    else if(m.t2!=null)s+='<div class="bar'+(m.cls?' '+m.cls:'')+'" style="left:'+P(m.t)+'%;width:'+(P(m.t2)-P(m.t))+'%"></div>';
+    else s+='<div class="m '+(m.s||'')+'" style="left:'+P(m.t)+'%"></div>';
+  });
+  return s+'</div></div>';
+}
+function build(id,groups){
+  var s=axis();
+  groups.forEach(function(G){s+='<div class="grp"><span class="sw c-'+G.g+'"></span>'+G.name+'</div>';G.rows.forEach(function(r){s+=row(G.g,r)})});
+  document.getElementById(id).innerHTML=s+axis();
+}
+var B=[
+ {g:'yours',name:'Your notes',rows:[
+  {who:'Weak Level 3 (agents) reached',sum:'Summer 2026',m:[{t:2026.6,s:'tick'}]},
+  {who:'Capacity restrictions in the US and China',sum:'Expected after January 2027',m:[{t:2027.04,s:'tick'}]},
+  {who:'Organization-level AI (OpenAI Level 5) surpassed',sum:'Likely by 2028, even with a 3 GW cap',m:[{t:2028,t2:2028.95}]},
+  {who:'Nation-state or global-scale intelligence',sum:'Global capacity bull case, sometime in 2029',m:[{t:2029,t2:2029.95}]}
+ ]},
+ {g:'pub',name:'Frontier labs',rows:[
+  {who:'OpenAI',sum:'Intern-level research assistant Sept 2026 (reported met, self-graded); legitimate AI researcher March 2028',m:[{t:2026.68,s:'circle'},{t:2028.2,s:'circle'}]},
+  {who:'Anthropic, Dario Amodei',sum:'Powerful AI possibly late 2026 to early 2027',m:[{t:2026.85,t2:2027.25}]},
+  {who:'Shane Legg, Google DeepMind',sum:'Minimal AGI, 50% by 2028',m:[{t:2028,s:'diamond'}]},
+  {who:'Demis Hassabis, Google DeepMind',sum:'AGI around 2029 to 2030',m:[{t:2029,t2:2030.5}]}
+ ]},
+ {g:'pub',name:'Independent forecasters',rows:[
+  {who:'Leopold Aschenbrenner (June 2024)',sum:'Automated AI researchers 2027 to 2028',m:[{t:2027,t2:2028.5}]},
+  {who:'AI 2027, original scenario (April 2025)',sum:'Superhuman coder March 2027, AI researcher July 2027, superintelligence April 2028',m:[{t:2027.2,s:'circle'},{t:2027.54,s:'circle'},{t:2028.29,s:''}]},
+  {who:'AI Futures Project (November 2026 update)',sum:'Superhuman AI researcher: medians May to November 2027 across all six forecasters, assuming no deliberate slowdown. Kokotajlo moved 19 months earlier to May 2027, citing METR.',m:[{t:2027.37,t2:2027.87},{t:2027.37,s:'circle'}]},
+  {who:'Kokotajlo and Lifland, August 2026 medians',sum:'Superseded. Kokotajlo: automated coder Nov 2027, AGI Nov 2028, superintelligence March 2029. Lifland: automated coder Jan 2030, AGI July 2032, superintelligence July 2033.',m:[{t:2027.87,s:'circle ghost'},{t:2028.87,s:'diamond ghost'},{t:2029.2,s:'ghost'},{t:2030.04,s:'circle ghost'},{t:2032.54,s:'diamond ghost'},{t:2033.54,s:'ghost'}]},
+  {who:'METR trend extrapolation',sum:'Month-long tasks at 50% reliability: 2027 on the fast trend, late 2029 on the 7-month trend',m:[{t:2027.3,t2:2029.9}]},
+  {who:'Metaculus community',sum:'Weak AGI around Sept 2027; full AGI around March 2033 (values as of September)',m:[{t:2027.7,s:'diamond'},{t:2033.2,s:'diamond'}]}
+ ]},
+ {g:'skeptic',name:'Skeptics',rows:[
+  {who:'Ege Erdil and Tamay Besiroglu',sum:'AGI around 2045 or later, no software-only intelligence explosion',m:[{off:'2045+'}]},
+  {who:'Yann LeCun',sum:'Argues current LLM architectures cannot reach AGI; no date given',m:[]}
+ ]}
+];
+var C=[
+ {g:'phys',name:'By type of work',rows:[
+  {who:'Chess, Go, protein structure, diagnostic vignettes',sum:'Already crossed. Chess took 16 to 20 years after Deep Blue; diagnostic reasoning tests crossed in 2024.',m:[{t:2026,t2:2026.96,cls:'soft'}]},
+  {who:'Code and formal maths a machine can check',sum:'Now through 2027 for large clusters. Agents wrote over 90% of Anthropic’s merged code by October 2026, and human review is the bottleneck.',m:[{t:2026.96,t2:2027.95}]},
+  {who:'AI research and development as a whole',sum:'Bull 2027, now matched by the AI Futures Project median for a superhuman AI researcher; central 2028 to 2030; skeptic 2032 to 2035 or later',m:[{t:2027,t2:2027.95,cls:'soft'},{t:2028,t2:2030.95},{t:2032,t2:2035,cls:'soft open'}]},
+  {who:'Open-ended science, goal-setting, values',sum:'Human contribution persists well beyond 2030',m:[{t:2030,t2:2035,cls:'soft open'}]},
+  {who:'Oversight and accountability',sum:'May stay necessary indefinitely, whatever the performance answer',m:[]}
+ ]}
+];
+function both(){build('chartB',B);build('chartC',C)}
+both();window.addEventListener('resize',function(){clearTimeout(both.t);both.t=setTimeout(both,150)});
+})();
+</script>
+</body>
+</html>
