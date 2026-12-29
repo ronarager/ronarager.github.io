@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Federal and state AI policy map</title>
+<meta name="description" content="An interactive map comparing AI bills in Congress with state AI laws and proposals: where they overlap, where they differ, and which state rules a federal law could override.">
+<link rel="canonical" href="https://ronarager.github.io/ai-policy-map/">
+<meta property="og:title" content="Federal and state AI policy map">
+<meta property="og:description" content="An interactive map comparing AI bills in Congress with state AI laws and proposals: where they overlap, where they differ, and which state rules a federal law could override.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ronarager.github.io/ai-policy-map/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='16' r='10' fill='%232f6fcb'/%3E%3Ccircle cx='20' cy='16' r='10' fill='%23cf4040' fill-opacity='.8'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--ink:#1a1a19;--muted:#5f5e59;--bg:#fff;--panel:#f5f5f3;--line:#dcdbd6;--radius:10px}
+@media(prefers-color-scheme:dark){:root{--ink:#f2f1ec;--muted:#aaa89f;--bg:#181818;--panel:#232322;--line:#3b3b38}}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;padding:28px max(20px,4vw) 48px;background:var(--bg);overflow-x:clip}
+.pm{--dem:#2f6fcb;--rep:#cf4040;--fed:color-mix(in srgb,var(--ink) 78%,transparent);--sta:color-mix(in srgb,var(--ink) 26%,transparent);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;max-width:1120px;margin:0 auto}
+.pm *{box-sizing:border-box;min-width:0}
+.pm h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0 0 12px;text-wrap:balance}
+.pm h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(24px,3.4vw,32px);line-height:1.15;margin:0 0 8px;text-wrap:balance}
+.pm p{margin:0}
+.pm-lede{font-size:18px;max-width:46em}
+.pm-sub{color:var(--muted);max-width:44em}
+.pm-note{color:var(--muted);font-size:14px;max-width:52em}
+.pm a{color:inherit;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}
+.pm a:hover{text-decoration-color:currentColor}
+.pm button,.pm select,.pm input,.pm summary{font:inherit;color:inherit}
+.pm :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+.pm-nav{display:flex;gap:6px 20px;flex-wrap:wrap;margin:18px 0 0;font-size:15px}
+.pm-nav a{padding:6px 0}
+.pm-sec{margin-top:clamp(44px,7vw,76px);scroll-margin-top:20px}
+.pm-key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted);margin:16px 0 0;align-items:center}
+.pm-key span{display:inline-flex;align-items:center;gap:6px}
+.pm-dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block;border:2.5px solid}
+.pm-dot.D{border-color:var(--dem);background:var(--dem)}.pm-dot.R{border-color:var(--rep);background:var(--rep)}
+.pm-dot.B{border:0;background:linear-gradient(90deg,var(--dem) 50%,var(--rep) 50%)}
+.pm-dot.open.D,.pm-dot.open.R{background:transparent}
+.pm-dot.open.B{border:2.5px solid;border-color:var(--rep) var(--rep) var(--dem) var(--dem);background:transparent;transform:rotate(45deg)}
+.pm-dot.ink{border-color:var(--muted);background:var(--muted)}.pm-dot.ink.open{background:transparent}
+.pm-group{display:grid;grid-template-columns:64px 1fr;gap:2px 14px;align-items:center;margin:34px 0 8px}
+.pm-group svg{grid-row:1/3;width:64px;height:40px;display:block}
+.pm-group h3{font-size:18px;line-height:1.25;margin:0;font-weight:600;align-self:end}
+.pm-group p{color:var(--muted);font-size:15px;align-self:start}
+.pm-heads,.pm-row>button{display:grid;grid-template-columns:minmax(0,1fr) 256px minmax(0,1fr);gap:6px 18px;align-items:center}
+.pm-heads{font-size:14px;color:var(--muted);padding:0 10px;margin-top:22px}
+.pm-heads :first-child{text-align:right}.pm-heads :nth-child(2){text-align:center}
+.pm-row{border-top:1px solid var(--line)}
+.pm-row>button{width:100%;min-height:52px;padding:10px;background:none;border:0;cursor:pointer;text-align:center}
+.pm-row>button:hover,.pm-row.on>button{background:var(--panel)}
+.pm-name{font-weight:600;line-height:1.25}
+.pm-name::after{content:"";display:inline-block;width:7px;height:7px;border:solid;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);margin:0 0 3px 9px;opacity:.6}
+.pm-row.on .pm-name::after{transform:rotate(-135deg);margin-bottom:-1px}
+.pm-dots{display:flex;gap:4px;align-items:center}
+.pm-dots.f,.pm-dots.f>span{flex-direction:row-reverse}
+.pm-dots>span:not(.pm-n){display:flex;flex-wrap:wrap;gap:4px}
+.pm-n{font-variant-numeric:tabular-nums;font-size:15px;line-height:1.2;padding:0 5px;min-width:28px;text-align:center;flex:none}
+.pm-det{padding:8px 10px 26px;display:grid;gap:18px}
+.pm-det .v{font-size:18px;max-width:42em}
+.pm-two{display:grid;grid-template-columns:1fr 1fr;gap:18px 36px}
+.pm-two h4,.pm-three h4{font-size:15px;margin:0 0 4px;font-weight:600}
+.pm-two ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.pm-three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 28px;background:var(--panel);border-radius:var(--radius);padding:16px 18px;font-size:15px}
+.pm-det details{font-size:15px}
+.pm-det summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;text-decoration:underline;text-underline-offset:3px}
+.pm-list{list-style:none;margin:0;padding:0}
+.pm-list li{display:grid;grid-template-columns:14px 1fr;gap:2px 9px;padding:8px 0;border-top:1px solid var(--line);line-height:1.4}
+.pm-list .pm-dot{margin-top:4px}
+.pm-list small{display:block;font-size:14px;color:var(--muted)}
+.pm-rel{position:relative;min-height:600px}
+.pm-tip{position:absolute;z-index:5;max-width:270px;background:var(--bg);border:1px solid var(--line);box-shadow:0 4px 16px #0003;border-radius:8px;padding:8px 11px;font-size:14px;line-height:1.35;pointer-events:none;text-align:left}
+.pm-tip span{display:block;color:var(--muted)}
+@media(max-width:640px){
+.pm-heads{grid-template-columns:1fr 1fr}.pm-heads :first-child{text-align:left}.pm-heads :nth-child(2){display:none}
+.pm-row>button{grid-template-columns:1fr 1fr;text-align:left;padding:12px 4px;gap:8px 16px}
+.pm-name{grid-column:1/3;grid-row:1}.pm-dots.f,.pm-dots.f>span{flex-direction:row}.pm-dots{align-items:flex-start;align-self:start}.pm-dots>span:not(.pm-n){padding-top:3px}
+.pm-n{padding:0;min-width:20px;text-align:left}
+.pm-det{padding:8px 4px 24px}.pm-two,.pm-three{grid-template-columns:1fr}
+}
+.pm-opts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;border:0}
+.pm-opts label{position:relative;cursor:pointer}
+.pm-opts input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pm-opts span{display:flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid var(--line);border-radius:22px;font-size:15px;line-height:1.25}
+.pm-opts input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pm-opts input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.pm-say{min-height:3em;margin-top:16px;font-size:18px;max-width:44em}
+.pm-bar{display:flex;gap:2px;height:30px;margin:18px 0 0}
+.pm-bar i{display:block;min-width:3px;border-radius:3px}
+.o-b{background:var(--ink)}
+.o-p{background:repeating-linear-gradient(135deg,var(--ink) 0 2.5px,transparent 2.5px 7px);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.o-k{background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 38%,transparent)}
+.pm-out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;margin-top:18px}
+.pm-out h3{margin:0 0 10px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:9px}
+.pm-out h3 i{width:18px;height:18px;border-radius:4px;flex:none}
+.pm-out h3 b{font-size:26px;font-weight:400;font-family:Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums}
+.pm-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pm-chips button{background:none;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:14px;line-height:1.3;cursor:pointer;min-height:34px;text-align:left}
+.pm-chips button:hover{border-color:var(--ink)}
+.pm-chips button[aria-pressed=true]{background:var(--panel);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pm-pick{margin-top:18px;border-radius:var(--radius);background:var(--panel);padding:14px 18px;font-size:15px;min-height:78px}
+.pm-pick b{display:block;font-size:16px}
+@media(max-width:640px){.pm-out{grid-template-columns:1fr}}
+.pm-st{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 40px;margin-top:20px;align-items:start}
+.pm-tiles{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.pm-tiles button,.pm-tiles div{aspect-ratio:1;border:0;border-radius:6px;padding:0;font-size:14px;font-weight:600;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pm-tiles div{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--muted);font-weight:400}
+.pm-tiles button{color:#fff;cursor:pointer}
+.pm-tiles button small{font-size:13px;font-weight:400}
+.pm-tiles .D{background:var(--dem)}.pm-tiles .R{background:var(--rep)}.pm-tiles .B{background:linear-gradient(90deg,var(--dem) 50%,var(--rep) 50%)}
+.pm-tiles button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1.5px}
+.pm-stbox h3{font-size:22px;font-weight:600;margin:0;line-height:1.2}
+.pm-stbox ul{margin-top:10px}
+.pm-tag{display:inline-block;border:1px solid var(--line);border-radius:5px;font-size:13px;padding:1px 7px;margin-right:6px;color:var(--ink)}
+.pm-tag.law{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pm-pickst{display:none;margin-bottom:12px;width:100%;min-height:44px;font-size:16px}
+@media(max-width:760px){.pm-st{grid-template-columns:1fr}.pm-tiles{gap:3px}.pm-tiles button,.pm-tiles div{font-size:13px;border-radius:4px}.pm-tiles button small{display:none}.pm-pickst{display:block}}
+.pm-dl{display:grid;gap:14px;margin-top:22px}
+.pm-dl div{display:grid;grid-template-columns:300px minmax(0,1fr);gap:4px 18px;align-items:center}
+.pm-dl .t{line-height:1.3}.pm-dl .t small{display:block;font-size:14px;color:var(--muted)}
+.pm-dl .b{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.3}
+.pm-dl .b i{height:18px;border-radius:0 4px 4px 0;flex:none}
+.pm-dl .b i.Federal{background:var(--fed)}.pm-dl .b i.State{background:var(--sta)}
+.pm-dl .b small{font-size:14px;color:var(--muted);display:block}
+@media(max-width:640px){.pm-dl div{grid-template-columns:1fr}}
+.pm-fil{display:grid;grid-template-columns:2fr 1fr 1.4fr 1fr;gap:10px;margin:18px 0 10px}
+.pm-fil input,.pm-fil select{width:100%;min-height:44px;font-size:16px}
+.pm-fil input{border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px;background:var(--bg)}
+.pm-tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.4}
+.pm-tbl th{text-align:left;font-weight:600;font-size:14px;color:var(--muted);padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+.pm-tbl td{vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+.pm-tbl td:first-child{font-weight:600}
+.pm-more{margin-top:14px;min-height:44px;padding:8px 18px;border-radius:22px;border:1px solid var(--ink);background:none;cursor:pointer;font-size:15px}
+.pm-foot{margin-top:clamp(44px,6vw,64px);border-top:1px solid var(--line);padding-top:8px;font-size:15px}
+.pm-foot summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;font-weight:600}
+.pm-foot ul{margin:0 0 16px;padding-left:20px;display:grid;gap:8px;max-width:52em}
+@media(max-width:760px){.pm-fil{grid-template-columns:1fr 1fr}.pm-fil>:first-child{grid-column:1/3}
+.pm-tbl thead{display:none}.pm-tbl,.pm-tbl tbody{display:block}.pm-tbl tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}
+.pm-tbl td{display:block;border:0;padding:1px 0}.pm-tbl td:nth-child(n+3){font-size:14px;color:var(--muted)}
+.pm-tbl td:nth-child(n+3)::before{content:attr(data-l) ": "}}
+.pm-home{display:inline-block;padding:8px 0;margin-bottom:14px;font-size:15px;color:var(--muted)!important}
+.pm-select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.pm-fail{margin-top:20px!important;font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="pm">
+<header>
+<a class="pm-home" href="/">ronarager</a>
+<h1 id="title">Congress and the states mostly agree on AI goals, but not on who decides</h1>
+<p class="pm-lede">This map compares <b data-draw="n-fed">—</b> AI bills in Congress with <b data-draw="n-law">—</b> state laws and <b data-draw="n-prop">—</b> state proposals with a realistic chance of passing. As of December 28, 2026.</p>
+<nav class="pm-nav" aria-label="Sections"><a href="#map">Overlap by topic</a><a href="#whatif">What Congress could override</a><a href="#states">State by state</a><a href="#deadlines">One rule compared</a><a href="#bills">All bills</a></nav>
+<p class="pm-fail" hidden>The bill data didn’t load. Try refreshing the page.</p>
+<noscript><p class="pm-fail">This map needs JavaScript to show the bills.</p></noscript>
+</header>
+
+<section class="pm-sec" id="map" style="margin-top:36px">
+<h2>Where they overlap and where they split</h2>
+<p class="pm-sub">Each dot is one bill or law. Select a topic to compare the two sides.</p>
+<div class="pm-key" role="note" aria-label="What the dots mean">
+<span><i class="pm-dot D"></i>Democratic</span><span><i class="pm-dot R"></i>Republican</span><span><i class="pm-dot B"></i>Both parties, or split control</span>
+<span><i class="pm-dot ink"></i>State law, or a federal bill that has advanced</span><span><i class="pm-dot ink open"></i>Proposed or introduced only</span>
+</div>
+<div class="pm-rel" data-draw="overlap"></div>
+<p class="pm-note" style="margin-top:16px">Federal dots show who signed on when the bill was introduced, or both parties if it passed a chamber with support from both. State dots show which party controls the state in 2027. The FRONTIER Act appears in two topics.</p>
+</section>
+
+<section class="pm-sec" id="whatif">
+<h2>What would happen to state rules if Congress acted?</h2>
+<p class="pm-sub">Choose a federal bill to see which state laws and proposals it would block.</p>
+<fieldset class="pm-opts" id="whatif-choice" aria-label="Federal bill">
+<label><input type="radio" name="pmbill" value="if_hr9925" checked><span>FRONTIER Act</span></label>
+<label><input type="radio" name="pmbill" value="if_hr5388"><span>5-year ban on state AI laws (H.R. 5388)</span></label>
+<label><input type="radio" name="pmbill" value="if_nofakes"><span>NO FAKES Act</span></label>
+<label><input type="radio" name="pmbill" value="if_rise"><span>RISE Act</span></label>
+<label><input type="radio" name="pmbill" value="if_kids"><span>Child-safety bills (KIDS, GUARD, CHATBOT)</span></label>
+</fieldset>
+<div class="pm-say">
+<p data-say="if_hr9925">It would bar state rules on how AI developers disclose risks, get audited and report incidents. It leaves alone child safety, consumer protection, civil rights and how states buy AI.</p>
+<p data-say="if_hr5388" hidden>It would stop states from enforcing most AI laws for five years. It spares criminal penalties and how states buy AI.</p>
+<p data-say="if_nofakes" hidden>It would replace state claims over digital copies of a person in creative works. Laws in place by January 2, 2025 survive, as do rules on sexual and election fakes.</p>
+<p data-say="if_rise" hidden>It would shield developers from some civil lawsuits when licensed professionals use their tools. It wouldn't touch most state rules.</p>
+<p data-say="if_kids" hidden>These bills set a national minimum. States could keep or pass stronger protections for minors, so nothing here would be blocked outright.</p>
+</div>
+<div data-draw="outcome" style="min-height:340px"></div>
+<p class="pm-note" style="margin-top:16px">These calls come from an AI reading of the bill text (by Claude), not from a lawyer or a court. Treat them as a starting point, not legal advice. None of these bills has become law.</p>
+</section>
+
+<section class="pm-sec" id="states">
+<h2>State by state</h2>
+<p class="pm-sub">Colors show which party controls the governor's office and legislature in 2027. Numbers count the items on this list. Gray states have none here, which doesn't mean they have no AI laws.</p>
+<div class="pm-st">
+<div>
+<select class="pm-select pm-pickst" id="state-choice" data-draw="state-select" aria-label="State"></select>
+<div data-draw="tiles" style="min-height:240px" id="state-map"></div>
+<div class="pm-key"><span><i class="pm-dot D"></i>Democratic control</span><span><i class="pm-dot R"></i>Republican control</span><span><i class="pm-dot B"></i>Split</span></div>
+</div>
+<div class="pm-stbox" style="min-height:200px" data-draw="state-detail" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="pm-sec" id="deadlines">
+<h2>One rule compared: how fast must a serious AI incident be reported?</h2>
+<p class="pm-sub">New York, Illinois, Texas and the FRONTIER Act all land on 72 hours. California's new proposal would be the fastest.</p>
+<div class="pm-key"><span><i class="pm-dot ink" style="border-radius:3px;border-color:var(--fed);background:var(--fed)"></i>Federal bill</span><span><i class="pm-dot ink" style="border-radius:3px;border-color:var(--sta);background:var(--sta)"></i>State law or proposal</span></div>
+<div class="pm-dl" style="min-height:320px" data-draw="deadline-bars"></div>
+</section>
+
+<section class="pm-sec" id="bills">
+<h2>All bills and laws</h2>
+<div class="pm-fil">
+<input type="search" id="bill-search" placeholder="Search a bill, topic or state" aria-label="Search bills" autocomplete="off">
+<select class="pm-select" id="bill-level" aria-label="Level"><option value="">Federal and state</option><option value="Federal">Federal only</option><option value="State">State only</option></select>
+<select class="pm-select" id="bill-topic" data-draw="topic-select" aria-label="Topic"></select>
+<select class="pm-select" id="bill-stage" aria-label="Status"><option value="">Any status</option><option value="law">Law</option><option value="adv">Advanced</option><option value="new">Not yet advanced</option></select>
+</div>
+<p class="pm-note" data-draw="bill-count">—</p>
+<table class="pm-tbl" id="bill-table">
+<thead><tr><th>Bill</th><th>Title</th><th>Topic</th><th>Where</th><th>Party</th><th>Status</th></tr></thead>
+<tbody data-draw="bill-rows"></tbody>
+</table>
+<button type="button" class="pm-more" id="bill-more">Show more</button>
+</section>
+
+<footer class="pm-foot">
+<details id="method"><summary>How this was made, and its limits</summary>
+<ul>
+<li>Federal bills come from the official bill texts, sorted by topic from their titles. The chip export bill (S. 6088) was added because it passed both chambers in December. The president says he will let it become law without signing it.</li>
+<li>State items come from legislature and governor pages, law-firm summaries, MultiState and news reports. Each one links to its source. Two older laws, in Utah and Tennessee, were not re-checked.</li>
+<li>Chances of passing are judgments based on votes so far, who sponsors the bill and which party controls the state.</li>
+<li>The overlap labels and override calls were made with Claude, an AI model, by reading the bill texts. Several state bills have no published text yet, so those could change.</li>
+<li>Every federal bill still pending expires on January 3, 2027 and would have to be reintroduced.</li>
+<li>Coverage of Republican-led states is thinner because fewer of their 2027 bills have been published or reported so far.</li>
+</ul></details>
+</footer>
+</main>
+<script>
+// Small helper: loads the data files, works out totals, and redraws parts of the page.
+const FILES=['themes','federal','state','deadlines'],store={},calcs={},draws={};let ready=false;
+const app={
+ calc(id,c){calcs[id]=c},
+ data(id){if(!ready)return{status:'loading',data:[]};if(!(id in store))store[id]=calcs[id].fn(...calcs[id].inputs.map(i=>app.data(i).data));return{status:'ok',data:store[id]}},
+ draw(name,fn){if(fn)draws[name]=fn;if(ready)document.querySelectorAll(`[data-draw="${name}"]`).forEach(el=>draws[name](el))}
+};
+
+app.calc('totals',{inputs:['federal','state'],
+ fn:(federal,state)=>[{federal:federal.length,laws:state.filter(s=>s.kind==='Law').length,proposed:state.filter(s=>s.kind==='Proposed').length}]});
+app.calc('theme_counts',{inputs:['themes','federal','state'],
+ fn:(themes,federal,state)=>themes.map(t=>({code:t.code,topic:t.name,federal:federal.filter(f=>f.theme===t.code||f.also===t.code).length,state:state.filter(s=>s.theme===t.code).length}))});
+app.calc('whatif',{inputs:['state'],
+ fn:(state)=>['if_hr9925','if_hr5388','if_nofakes','if_rise','if_kids'].map(k=>({bill:k,blocked:state.filter(s=>s[k]==='Blocked').length,partly:state.filter(s=>s[k]==='Partly or unclear').length,stays:state.filter(s=>s[k]==='Stays').length}))});
+app.calc('state_counts',{inputs:['state'],
+ fn:(state)=>[...new Set(state.map(s=>s.st))].map(st=>({st,items:state.filter(s=>s.st===st).length}))});
+app.calc('all_bills',{inputs:['themes','federal','state'],
+ fn:(themes,federal,state)=>{const n=Object.fromEntries(themes.map(t=>[t.code,t.name]));
+  return [...state.map(s=>({id:s.id,bill:s.bill,title:s.title,topic:n[s.theme],where:s.state,party:s.control==='Split'?'Split control':s.control+' control',status:s.kind==='Law'?s.status:s.status+' ('+s.chance.toLowerCase()+' chance)',level:'State',group:s.kind==='Law'?'law':/passed|cleared|governor's desk/i.test(s.status)&&!/vetoed|died/i.test(s.status)?'adv':'new',url:s.url})),
+   ...federal.map(f=>({id:f.id,bill:f.bill,title:f.title,topic:n[f.theme],where:'Congress',party:f.party,status:f.stage,level:'Federal',group:f.stage==='Law'?'law':f.stage==='Introduced'?'new':'adv',url:f.url}))]}});
+
+const S={open:'B',bill:'if_hr9925',pick:null,st:'CA',show:20};
+const h=(tag,a={},...kids)=>{const e=document.createElement(tag);for(const k in a){const v=a[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}e.append(...kids.flat().filter(x=>x!=null&&x!==''));return e};
+const svg=(tag,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in a)e.setAttribute(k,a[k]);return e};
+const link=(url,text)=>/^https?:\/\//.test(url||'')?h('a',{href:url,target:'_blank',rel:'noopener'},text):text;
+const load=ids=>ids.map(i=>app.data(i).data);
+const FP={'Both parties':'B','Democrats only':'D','Republicans only':'R'},SP={Democratic:'D',Republican:'R',Split:'B'};
+const fdot=f=>`pm-dot ${FP[f.party]}${f.stage==='Introduced'?' open':''}`, sdot=s=>`pm-dot ${SP[s.control]}${s.kind==='Law'?'':' open'}`;
+
+for(const [n,k] of [['n-fed','federal'],['n-law','laws'],['n-prop','proposed']])app.draw(n,el=>{const d=app.data('totals');el.textContent=d.status==='ok'?d.data[0][k]:'—'});
+
+const GROUPS=[['conflict','In conflict','Some federal bills would override state law.'],['further','States go further','Shared goals, but tougher state rules.'],['tools','Same goal, different tools','Both want the result, by different routes.'],['aligned','Mostly aligned','Similar goals and similar methods.'],['federal','Mostly federal','Few or no matching state bills on this list.']];
+const venn=r=>{const s=svg('svg',{viewBox:'0 0 64 40','aria-hidden':'true'}),c=(x,rad,f)=>s.append(svg('circle',{cx:x,cy:20,r:rad,style:`fill:var(${f})`}));
+ if(r==='aligned'){c(30,15,'--fed');c(35,15,'--sta')}else if(r==='tools'){c(23,14,'--fed');c(41,14,'--sta')}else if(r==='further'){c(20,10,'--fed');c(40,18,'--sta')}
+ else if(r==='conflict'){c(17,14,'--fed');c(47,14,'--sta');s.append(svg('path',{d:'M32 2V38',style:'stroke:var(--ink);stroke-width:2.5;stroke-dasharray:4 3'}))}else{c(28,17,'--fed');c(54,5,'--sta')}return s};
+const bullets=t=>h('ul',{},(t||'').split(' | ').map(x=>h('li',{},x)));
+const stateItem=s=>h('li',{},h('i',{class:sdot(s)}),h('div',{},link(s.url,`${s.state} ${s.bill}`),`: ${s.title}`,h('small',{},s.does),h('small',{},h('span',{class:'pm-tag'+(s.kind==='Law'?' law':'')},s.kind==='Law'?'Law':`Proposed, ${s.chance.toLowerCase()} chance`),s.status)));
+const fedItem=f=>h('li',{},h('i',{class:fdot(f)}),h('div',{},link(f.url,f.bill),`: ${f.title}`,h('small',{},[f.stage,f.party,f.sponsor].filter(Boolean).join(' · '))));
+const RANK={'Law':0,'Passed both chambers':1,'Passed one chamber':2,'Cleared committee':3,'Subcommittee or hearing':4,'Introduced':5};
+
+app.draw('overlap',el=>{
+ const got=load(['themes','federal','state','theme_counts'],el);if(!got)return;const [T,F,ST,C]=got;
+ const tip=h('div',{class:'pm-tip',hidden:true}),cnt=Object.fromEntries(C.map(c=>[c.code,c]));
+ const count=(t,k)=>h('span',{class:'pm-n'},String(cnt[t.code][k]));
+ const row=t=>{
+  const fs=F.filter(f=>f.theme===t.code||f.also===t.code).sort((a,b)=>RANK[a.stage]-RANK[b.stage]||a.party.localeCompare(b.party)), ss=ST.filter(s=>s.theme===t.code).sort((a,b)=>(a.kind==='Law'?0:1)-(b.kind==='Law'?0:1)||a.control.localeCompare(b.control));
+  const on=S.open===t.code;
+  const dots=(list,cls,dot,label)=>list.map(x=>h('i',{class:dot(x),'data-a':label(x)[0],'data-b':label(x)[1]}));
+  const r=h('div',{class:'pm-row'+(on?' on':''),id:'topic-'+t.code},
+   h('button',{type:'button','aria-expanded':String(on),onclick:()=>{S.open=on?null:t.code;app.draw('overlap');requestAnimationFrame(()=>document.querySelectorAll(`#topic-${t.code}>button`).forEach(b=>b.focus({preventScroll:true})))}},
+    h('span',{class:'pm-dots f','aria-label':`${fs.length} federal`},count(t,'federal'),h('span',{},dots(fs,'f',fdot,f=>[`${f.bill} ${f.title}`,`${f.stage} · ${f.party}`]))),
+    h('span',{class:'pm-name'},t.name),
+    h('span',{class:'pm-dots','aria-label':`${ss.length} state`},count(t,'state'),h('span',{},dots(ss,'s',sdot,s=>[`${s.state}: ${s.title}`,s.kind==='Law'?'Law':`Proposed · ${s.chance.toLowerCase()} chance`])))));
+  if(on)r.append(h('div',{class:'pm-det'},h('p',{class:'v'},t.verdict),
+   h('div',{class:'pm-two'},h('div',{},h('h4',{},'In Congress'),bullets(t.federal_points)),h('div',{},h('h4',{},'In the states'),bullets(t.state_points))),
+   h('div',{class:'pm-three'},h('div',{},h('h4',{},'Shared ground'),t.overlap),h('div',{},h('h4',{},'Main difference'),t.differ),h('div',{},h('h4',{},'Would federal law override it?'),t.override)),
+   h('div',{class:'pm-two'},h('details',{},h('summary',{},'Federal bills in this topic'),h('ul',{class:'pm-list'},fs.map(fedItem))),ss.length?h('details',{},h('summary',{},'State laws and proposals in this topic'),h('ul',{class:'pm-list'},ss.map(stateItem))):null)));
+  return r};
+ const parts=[h('div',{class:'pm-heads'},h('span',{},'Congress'),h('span',{},'Topic'),h('span',{},'States'))];
+ for(const [k,name,sub] of GROUPS){const ts=T.filter(t=>t.relation===k).sort((a,b)=>cnt[b.code].state-cnt[a.code].state||cnt[b.code].federal-cnt[a.code].federal);if(!ts.length)continue;
+  parts.push(h('div',{class:'pm-group'},venn(k),h('h3',{},name),h('p',{},sub)),...ts.map(row))}
+ el.replaceChildren(...parts,tip);
+ el.onpointermove=e=>{const d=e.pointerType==='touch'?null:e.target.closest('[data-a]');if(!d){tip.hidden=true;return}
+  tip.replaceChildren(h('b',{},d.dataset.a),h('span',{},d.dataset.b));tip.hidden=false;const b=el.getBoundingClientRect(),q=d.getBoundingClientRect();
+  tip.style.left=Math.max(0,Math.min(q.left-b.left-40,b.width-tip.offsetWidth))+'px';tip.style.top=(q.bottom-b.top+8)+'px'};
+ el.onpointerleave=()=>{tip.hidden=true};
+});
+
+app.draw('outcome',el=>{
+ const got=load(['state','whatif'],el);if(!got)return;const [ST,W]=got,w=W.find(x=>x.bill===S.bill);
+ const K=[['blocked','Blocked','o-b'],['partly','Partly or unclear','o-p'],['stays','Stays','o-k']];
+ const pick=ST.find(s=>s.id===S.pick);
+ const chip=s=>h('button',{type:'button','aria-pressed':String(S.pick===s.id),'data-id':s.id,onclick:()=>{S.pick=S.pick===s.id?null:s.id;app.draw('outcome');requestAnimationFrame(()=>document.querySelectorAll(`[data-id="${s.id}"]`).forEach(b=>b.focus({preventScroll:true})))}},`${s.st} ${/^Not filed/.test(s.bill)?s.bill.replace(/^Not filed yet \((.*)\)$/,'$1 (not filed)'):s.bill}`);
+ el.replaceChildren(
+  h('div',{class:'pm-bar',role:'img','aria-label':K.map(([k,n])=>`${n}: ${w[k]}`).join(', ')},K.filter(([k])=>w[k]).map(([k,,c])=>h('i',{class:c,style:`flex:${w[k]} 1 0`}))),
+  h('div',{class:'pm-pick','aria-live':'polite'},pick?[h('b',{},`${pick.state}: ${pick.title}`),pick.does+' ',h('span',{style:'color:var(--muted)'},pick.kind==='Law'?pick.status:`Proposed. ${pick.status}.`)]:h('span',{style:'color:var(--muted)'},'Select a state bill below to see what it does.')),
+  h('div',{class:'pm-out'},K.map(([k,n,c])=>h('div',{},h('h3',{},h('i',{class:c}),h('b',{},String(w[k])),n),
+   w[k]?h('div',{class:'pm-chips'},ST.filter(s=>s[S.bill]===n).map(chip)):h('p',{class:'pm-note'},'None on this list.')))));
+});
+document.querySelectorAll('input[name=pmbill]').forEach(i=>i.addEventListener('change',()=>{S.bill=i.value;document.querySelectorAll('[data-say]').forEach(p=>{p.hidden=p.dataset.say!==S.bill});app.draw('outcome')}));
+
+const GRID={AK:[0,0],ME:[0,10],WI:[1,5],VT:[1,9],NH:[1,10],WA:[2,0],ID:[2,1],MT:[2,2],ND:[2,3],MN:[2,4],IL:[2,5],MI:[2,6],NY:[2,8],MA:[2,9],OR:[3,0],NV:[3,1],WY:[3,2],SD:[3,3],IA:[3,4],IN:[3,5],OH:[3,6],PA:[3,7],NJ:[3,8],CT:[3,9],RI:[3,10],CA:[4,0],UT:[4,1],CO:[4,2],NE:[4,3],MO:[4,4],KY:[4,5],WV:[4,6],VA:[4,7],MD:[4,8],DE:[4,9],AZ:[5,1],NM:[5,2],KS:[5,3],AR:[5,4],TN:[5,5],NC:[5,6],SC:[5,7],DC:[5,8],OK:[6,3],LA:[6,4],MS:[6,5],AL:[6,6],GA:[6,7],HI:[7,0],TX:[7,3],FL:[7,8]};
+const setState=st=>{S.st=st;['tiles','state-detail','state-select'].forEach(n=>app.draw(n))};
+app.draw('tiles',el=>{
+ const got=load(['state','state_counts'],el);if(!got)return;const [ST,C]=got;
+ el.replaceChildren(h('div',{class:'pm-tiles',role:'group','aria-label':'Map of states'},Object.entries(GRID).map(([st,[r,c]])=>{const n=C.find(x=>x.st===st),pos=`grid-row:${r+1};grid-column:${c+1}`;if(!n)return h('div',{style:pos,'aria-hidden':'true'},st);
+  const s=ST.find(x=>x.st===st);return h('button',{type:'button',class:SP[s.control],style:pos,'data-st':st,'aria-pressed':String(S.st===st),'aria-label':`${s.state}, ${n.items} items`,onclick:()=>{setState(st);requestAnimationFrame(()=>document.querySelectorAll(`[data-st="${st}"]`).forEach(b=>b.focus({preventScroll:true})))}},st,h('small',{},String(n.items)))})));
+});
+app.draw('state-select',el=>{const d=app.data('state');if(d.status!=='ok'){el.replaceChildren();return}
+ const m=new Map(d.data.map(s=>[s.st,s.state]));el.replaceChildren(...[...m].sort((a,b)=>a[1].localeCompare(b[1])).map(([k,n])=>new Option(n,k)));el.value=S.st;el.onchange=()=>setState(el.value)});
+app.draw('state-detail',el=>{
+ const got=load(['state'],el);if(!got)return;const L=got[0].filter(s=>s.st===S.st).sort((a,b)=>(a.kind==='Law'?1:0)-(b.kind==='Law'?1:0));if(!L.length){el.replaceChildren();return}
+ el.replaceChildren(h('h3',{},L[0].state),h('p',{class:'pm-note'},L[0].control==='Split'?'Split party control in 2027':`${L[0].control} control in 2027`),h('ul',{class:'pm-list'},L.map(s=>{const li=stateItem(s);if(s.why)li.lastChild.append(h('small',{},'Outlook: '+s.why));return li})));
+});
+
+app.draw('deadline-bars',el=>{
+ const got=load(['deadlines'],el);if(!got)return;const D=got[0],max=Math.max(...D.map(d=>+d.standard_hours)),t=x=>x>72?`${x/24} days`:x===1?'1 hour':`${x} hours`;
+ el.replaceChildren(...D.map((d,i)=>h('div',{},h('span',{class:'t'},link(d.url,d.rule),h('small',{},d.kind==='Law'?`${d.level} law`:`${d.level} proposal`)),
+  h('span',{class:'b'},h('i',{class:d.level,style:`width:${Math.max(1.5,+d.standard_hours/max*58)}%`}),h('span',{},h('b',{},t(+d.standard_hours)),h('small',{},d.urgent_hours==null?'No faster deadline for emergencies':`${t(+d.urgent_hours)} if lives are at risk`))))));
+});
+
+const q=id=>document.querySelector(id)?.value??'';
+const found=()=>{const d=app.data('all_bills');if(d.status!=='ok')return null;const w=q('#bill-search').trim().toLowerCase().split(/\s+/).filter(Boolean),lv=q('#bill-level'),tp=q('#bill-topic'),sg=q('#bill-stage');
+ return d.data.filter(b=>(!lv||b.level===lv)&&(!tp||b.topic===tp)&&(!sg||b.group===sg)&&w.every(x=>`${b.bill} ${b.bill.replace(/[.\s]/g,'')} ${b.title} ${b.topic} ${b.where} ${b.party} ${b.status}`.toLowerCase().includes(x)))};
+app.draw('topic-select',el=>{const d=app.data('themes'),v=el.value;el.replaceChildren(new Option('All topics',''),...(d.status==='ok'?d.data:[]).map(t=>new Option(t.name)));el.value=v||''});
+app.draw('bill-rows',el=>{const r=found();if(!r){el.replaceChildren();return}
+ el.replaceChildren(...r.slice(0,S.show).map(b=>h('tr',{'data-key':b.id},h('td',{},link(b.url,b.bill)),h('td',{},b.title),h('td',{'data-l':'Topic'},b.topic),h('td',{'data-l':'Where'},b.where),h('td',{'data-l':'Party'},b.party),h('td',{'data-l':'Status'},b.status))))});
+app.draw('bill-count',el=>{const r=found();el.textContent=!r?'—':r.length?`Showing ${Math.min(S.show,r.length)} of ${r.length}`:'Nothing matches. Try fewer words or another filter.';document.querySelectorAll('#bill-more').forEach(b=>{b.hidden=!r||r.length<=S.show})});
+const again=()=>{S.show=20;app.draw('bill-rows');app.draw('bill-count')};
+document.querySelectorAll('#bill-search').forEach(e=>e.addEventListener('input',again));
+document.querySelectorAll('#bill-level,#bill-topic,#bill-stage').forEach(e=>e.addEventListener('change',again));
+document.querySelectorAll('#bill-more').forEach(e=>e.addEventListener('click',()=>{S.show+=50;app.draw('bill-rows');app.draw('bill-count')}));
+
+Promise.all(FILES.map(f=>fetch(`data/${f}.json`).then(r=>{if(!r.ok)throw new Error(f);return r.json()}).then(d=>{store[f]=d}))).then(()=>{
+ ready=true;Object.keys(draws).forEach(n=>app.draw(n));
+ if(location.hash.length>1)document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}).catch(()=>{document.querySelectorAll('.pm-fail').forEach(p=>{p.hidden=false})});
+</script>
+</body>
+</html>
