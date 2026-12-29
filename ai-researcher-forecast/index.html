@@ -108,15 +108,15 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule);color
 <main>
   <header>
     <h1>How many AI researchers, and by when</h1>
-    <p class="dek">Your compute-based estimates plotted against published forecasts on semi-log paper. Each heavy horizontal line is ten times the one below it.</p>
-    <p class="meta">Updated 16 December 2026 from your notes, two research reviews and December 2026 reporting.</p>
+    <p class="dek">Noah's compute-based estimates plotted against published forecasts on semi-log paper. Each heavy horizontal line is ten times the one below it.</p>
+    <p class="meta">Updated 16 December 2026 from Noah's notes, two research reviews and December 2026 reporting.</p>
   </header>
 
   <section aria-labelledby="hA">
     <h2 id="hA">How many researcher-equivalents could run at once</h2>
-    <p>Counts are concurrent AI instances or human researcher equivalents (HRE), as each source states them. They are not strictly the same unit: most published figures count copies and then apply a speed multiplier separately. The dashed lines show each region's projected AI power capacity multiplied by your 0.5M HRE per GW.</p>
+    <p>Counts are concurrent AI instances or human researcher equivalents (HRE), as each source states them. They are not strictly the same unit: most published figures count copies and then apply a speed multiplier separately. The dashed lines show each region's projected AI power capacity multiplied by Noah's 0.5M HRE per GW.</p>
     <div class="filters" id="filters" role="group" aria-label="Show or hide series">
-      <button aria-pressed="true" data-g="yours"><span class="sw c-yours"></span>Your estimates</button>
+      <button aria-pressed="true" data-g="yours"><span class="sw c-yours"></span>Noah's estimates</button>
       <button aria-pressed="true" data-g="pub"><span class="sw c-pub"></span>Published forecasts</button>
       <button aria-pressed="true" data-g="meas"><span class="sw c-meas"></span>December 2026 evidence</button>
       <button aria-pressed="true" data-g="phys"><span class="sw c-phys"></span>Power and fleet checks</button>
@@ -146,14 +146,14 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule);color
   </section>
 
   <section aria-labelledby="hD">
-    <h2 id="hD">What changed from your notes</h2>
+    <h2 id="hD">What changed from Noah's notes</h2>
     <ul class="fix">
-      <li><b>300 HRE in September.</b> Plotted as written. Fleet arithmetic from Epoch AI's estimate (about 1.9 GW and 1.7M H100-equivalents at the end of 2025) gives 100K to 10M concurrent streams. At your direction that is cut by 100x, to 1K to 100K, because today's models are weaker and less efficient than a true researcher-equivalent. The 100x factor is your assumption rather than a sourced figure.</li>
-      <li><b>December evidence supports the 100x discount.</b> Anthropic reports about 43,000 agents running at once in October, yet Claude is fully autonomous in no measured area of its AI R&amp;D. That works out to roughly 10 to 100 agents per HRE. Epoch's 20–40M global agent capacity matches your 0.5M per GW, so your ratio effectively counts one agent as one HRE.</li>
-      <li><b>Amodei, 50M by 2028.</b> He wrote "millions of instances" at 10 to 100 times human speed, around 2027. The 50 to 150M figure is shown as yours.</li>
+      <li><b>300 HRE in September.</b> Plotted as written. Fleet arithmetic from Epoch AI's estimate (about 1.9 GW and 1.7M H100-equivalents at the end of 2025) gives 100K to 10M concurrent streams. At Noah's direction that is cut by 100x, to 1K to 100K, because today's models are weaker and less efficient than a true researcher-equivalent. The 100x factor is Noah's assumption rather than a sourced figure.</li>
+      <li><b>December evidence supports the 100x discount.</b> Anthropic reports about 43,000 agents running at once in October, yet Claude is fully autonomous in no measured area of its AI R&amp;D. That works out to roughly 10 to 100 agents per HRE. Epoch's 20–40M global agent capacity matches Noah's 0.5M per GW, so Noah's ratio effectively counts one agent as one HRE.</li>
+      <li><b>Amodei, 50M by 2028.</b> He wrote "millions of instances" at 10 to 100 times human speed, around 2027. The 50 to 150M figure is shown as Noah's.</li>
       <li><b>Organization-level AI is OpenAI's Level 5.</b> Level 4 is Innovators. The timeline uses L5.</li>
-      <li><b>60 GW looks right for late 2027.</b> I previously called it a late-decade figure, using a 5 GW baseline for 2025 from EPRI and Epoch AI's 2025 report. Newer estimates from Bruegel and Europe 2031 (September 2026) put US AI capacity at about 17 GW in 2025, 35 GW in 2026 and 61 GW in 2027, which fits Epoch's count of 19.8M H100-equivalents delivered to the US by mid-2026. The US line moved up to match, and the 3 GW cap only makes sense per lab.</li>
-      <li><b>50 to 150M per lab still conflicts with your power ratio.</b> At 0.5M HRE per GW it needs 100 to 300 GW per lab, more than the whole US is projected to have in 2028 (about 60 to 105 GW). It sits above the US line for that reason.</li>
+      <li><b>60 GW looks right for late 2027.</b> An earlier version of this page called it a late-decade figure, using a 5 GW baseline for 2025 from EPRI and Epoch AI's 2025 report. Newer estimates from Bruegel and Europe 2031 (September 2026) put US AI capacity at about 17 GW in 2025, 35 GW in 2026 and 61 GW in 2027, which fits Epoch's count of 19.8M H100-equivalents delivered to the US by mid-2026. The US line moved up to match, and the 3 GW cap only makes sense per lab.</li>
+      <li><b>50 to 150M per lab still conflicts with Noah's power ratio.</b> At 0.5M HRE per GW it needs 100 to 300 GW per lab, more than the whole US is projected to have in 2028 (about 60 to 105 GW). It sits above the US line for that reason.</li>
       <li><b>China and Europe.</b> Both lines use the same source and ratio as the US line. China has about 5 GW (11% of the world) and Europe about 2 GW (5%). Neither region's labs publish agent counts, so no measured points exist for them.</li>
       <li><b>Capacity restrictions.</b> US state and local limits and China's datacenter scrutiny were already under way in 2025 and 2026, while US federal policy has pushed to build faster.</li>
       <li><b>Recent events.</b> The fast model is Jev from TypeSafe (15 Sept), which returns decisions rather than tokens, so 2,200 tokens per second does not apply. The 10,000-agent maths result used an unreleased model, concerns the forced Navier–Stokes equations, and is disputed.</li>
@@ -193,20 +193,20 @@ footer{margin-top:56px;padding-top:18px;border-top:1.5px solid var(--rule);color
 (function(){
 var RATIO=5e5;
 var A=[
- {g:'yours',t:2026.71,lo:300,hi:300,who:'Your notes',when:'Sept 2026',n:'300',label:'300 in Sept, as written',la:'s',lv:230,d:'GPT-7 assumed to be one HRE at double GPT-6 cost. Likely missing a "K": your inputs imply hundreds of thousands.'},
- {g:'phys',t:2026.71,lo:1e3,hi:1e5,who:'Recomputed from Epoch fleet data, less 100x',when:'Sept 2026',n:'1K–100K',label:'Recomputed, less 100x: 1K–100K',la:'s',lv:600,d:'Fleet arithmetic (OpenAI at about 1.9 GW and 1.7M H100e, 35% utilization, half for inference) gives 100K to 10M concurrent streams. Divided by 100 because today’s models are weaker and less efficient than a true researcher-equivalent. The 100x factor is your assumption, not a sourced figure.'},
+ {g:'yours',t:2026.71,lo:300,hi:300,who:'Noah’s notes',when:'Sept 2026',n:'300',label:'300 in Sept, as written',la:'s',lv:230,d:'GPT-7 assumed to be one HRE at double GPT-6 cost. Likely missing a "K": Noah’s inputs imply hundreds of thousands.'},
+ {g:'phys',t:2026.71,lo:1e3,hi:1e5,who:'Recomputed from Epoch fleet data, less 100x',when:'Sept 2026',n:'1K–100K',label:'Recomputed, less 100x: 1K–100K',la:'s',lv:600,d:'Fleet arithmetic (OpenAI at about 1.9 GW and 1.7M H100e, 35% utilization, half for inference) gives 100K to 10M concurrent streams. Divided by 100 because today’s models are weaker and less efficient than a true researcher-equivalent. The 100x factor is Noah’s assumption, not a sourced figure.'},
  {g:'meas',t:2026.79,lo:4.3e4,hi:4.3e4,who:'Anthropic, self-reported',when:'Oct 2026',n:'43K agents',label:'Anthropic: 43K agents (Oct)',la:'s',d:'About 43,000 Claude agents ran at once on Anthropic’s most-used internal platform, about 8 per employee, up from 30,000 in August. These are agents, not HRE: Claude leads 26% of Anthropic’s AI R&D work and is fully autonomous in none. Anthropic Institute report, 15 Dec 2026.'},
  {g:'meas',t:2026.96,lo:1e3,hi:1e4,who:'Estimated HRE, top labs combined',when:'Dec 2026',n:'1K–10K HRE',label:'Est. HRE now, top labs: 1K–10K',la:'s',lv:3e3,d:'Extrapolated from METR’s estimate that Anthropic is progressing about twice its historical rate (plausible range 1.3x to 3x), with about 80% of that due to AI, applied to research headcounts the labs do not publish. Under a strict end-to-end definition the count is about zero.'},
- {g:'pub',t:2026.99,lo:2e7,hi:4e7,who:'Epoch AI',when:'End 2026, global',n:'20–40M agents',label:'Epoch AI: 20–40M agent capacity',la:'s',lv:6.38e7,d:'AI memory shipped through 2026 could run 20 to 40 million concurrent frontier-model agents once deployed, rising to 50 to 101 million with 2027 shipments. That is a hardware ceiling, not usage, and close to your 0.5M per GW applied to roughly 45 GW of global capacity.'},
+ {g:'pub',t:2026.99,lo:2e7,hi:4e7,who:'Epoch AI',when:'End 2026, global',n:'20–40M agents',label:'Epoch AI: 20–40M agent capacity',la:'s',lv:6.38e7,d:'AI memory shipped through 2026 could run 20 to 40 million concurrent frontier-model agents once deployed, rising to 50 to 101 million with 2027 shipments. That is a hardware ceiling, not usage, and close to Noah’s 0.5M per GW applied to roughly 45 GW of global capacity.'},
  {g:'pub',t:2027.95,lo:1e6,hi:1e7,who:'Dario Amodei',when:'End of 2027',n:'Millions',label:'Amodei: millions of instances',la:'s',lv:1.3e6,d:'"Millions of instances" at 10 to 100x human speed; a country of geniuses in a datacenter. Machines of Loving Grace, Oct 2024.'},
  {g:'pub',t:2027.5,lo:2e5,hi:2e5,who:'AI 2027, Agent-3',when:'Mid 2027',n:'200K copies',label:'Agent-3: 200K at 30x',la:'e',d:'200,000 copies at 30x speed, yet only a 4 to 5x R&D speedup because of experiment and coordination bottlenecks.'},
  {g:'pub',t:2027.71,lo:3e5,hi:3e5,who:'AI 2027, Agent-4',when:'Late 2027',n:'300K copies',label:'AI 2027 Agent-4: 300K at 50x',la:'s',d:'300,000 copies at about 50x human thinking speed in the original April 2025 scenario.'},
  {g:'pub',t:2027.5,lo:1e8,hi:2e8,who:'Leopold Aschenbrenner',when:'Around 2027',n:'100–200M',label:'Aschenbrenner: 100–200M at 10–100x',la:'e',d:'About 100M human-equivalents; his own token arithmetic gives about 200M. Situational Awareness, June 2024.'},
- {g:'yours',t:2027.71,lo:2.5e4,hi:5e4,who:'Your notes',when:'Sept 2027',n:'25–50K',label:'Yours: 25–50K swarms',la:'s',d:'HRE swarms possible by September 2027. Anthropic already runs 43,000 agents at once, but that is a count of agents, not HRE.'},
- {g:'yours',t:2028.5,lo:5e7,hi:1.5e8,who:'Your notes',when:'2028, per lab',n:'50–150M',label:'Yours: 50–150M per lab',la:'s',d:'Agent serving streams from 50K to 200K base instances. At your 0.5M HRE per GW this needs 100 to 300 GW per lab, more than the whole US’s projected 60 to 105 GW across 2027 and 2028.'},
- {g:'yours',t:2028.84,lo:1.5e6,hi:1.5e6,who:'Your notes',when:'Nov 2028, US',n:'1.5M',label:'Yours: 1.5M if US capped at 3 GW',la:'s',d:'If building stops next year and capacity is limited to 3 GW by the 2028 election. The US already had about 35 GW of AI capacity at the end of 2026, so a 3 GW cap only makes sense per lab (OpenAI had about 1.9 GW at the end of 2025).'},
- {g:'yours',t:2028.84,lo:3e7,hi:3e7,who:'Your notes',when:'Nov 2028, US',n:'30M',label:'Yours: 30M with 60 GW',la:'s',d:'Assumes 60 GW available in the US. Bruegel and Europe 2031 project about 61 GW at the end of 2027, so this is plausible on power.'},
- {g:'yours',t:2029.5,lo:5e9,hi:1e10,who:'Your notes',when:'2029, global bull case',n:'5–10B',label:'Yours: 5–10B global bull case',la:'e',lv:3e9,d:'Worldwide capacity with no restrictions at all. Global AI power is projected at roughly 200 GW by the end of 2029 if announced projects are built, about 100M at your ratio, so this needs inference to get 50 to 100 times cheaper.'}
+ {g:'yours',t:2027.71,lo:2.5e4,hi:5e4,who:'Noah’s notes',when:'Sept 2027',n:'25–50K',label:'Noah’s: 25–50K swarms',la:'s',d:'HRE swarms possible by September 2027. Anthropic already runs 43,000 agents at once, but that is a count of agents, not HRE.'},
+ {g:'yours',t:2028.5,lo:5e7,hi:1.5e8,who:'Noah’s notes',when:'2028, per lab',n:'50–150M',label:'Noah’s: 50–150M per lab',la:'s',d:'Agent serving streams from 50K to 200K base instances. At Noah’s 0.5M HRE per GW this needs 100 to 300 GW per lab, more than the whole US’s projected 60 to 105 GW across 2027 and 2028.'},
+ {g:'yours',t:2028.84,lo:1.5e6,hi:1.5e6,who:'Noah’s notes',when:'Nov 2028, US',n:'1.5M',label:'Noah’s: 1.5M if US capped at 3 GW',la:'s',d:'If building stops next year and capacity is limited to 3 GW by the 2028 election. The US already had about 35 GW of AI capacity at the end of 2026, so a 3 GW cap only makes sense per lab (OpenAI had about 1.9 GW at the end of 2025).'},
+ {g:'yours',t:2028.84,lo:3e7,hi:3e7,who:'Noah’s notes',when:'Nov 2028, US',n:'30M',label:'Noah’s: 30M with 60 GW',la:'s',d:'Assumes 60 GW available in the US. Bruegel and Europe 2031 project about 61 GW at the end of 2027, so this is plausible on power.'},
+ {g:'yours',t:2029.5,lo:5e9,hi:1e10,who:'Noah’s notes',when:'2029, global bull case',n:'5–10B',label:'Noah’s: 5–10B global bull case',la:'e',lv:3e9,d:'Worldwide capacity with no restrictions at all. Global AI power is projected at roughly 200 GW by the end of 2029 if announced projects are built, about 100M at Noah’s ratio, so this needs inference to get 50 to 100 times cheaper.'}
 ];
 var L=[
  {k:'US',lab:'US capacity',dash:'7 5',pos:'above',v:[[2026,17.27],[2027,35.28],[2028,61.25],[2029,104.37],[2030,146.56]],d:'About 35 GW of operational AI capacity at the end of 2026, 78% of the world’s. Replaces the earlier 5 GW baseline, which newer data contradicts.'},
@@ -267,7 +267,7 @@ document.addEventListener('click',function(e){if(e.target.classList&&e.target.cl
 function listA(){
   var rows=A.slice().sort(function(a,b){return a.t-b.t});
   var h=rows.map(function(it){return hidden[it.g]?'':'<li><span class="sw c-'+it.g+'"></span><span><b>'+it.who+'</b><br>'+it.when+'</span><span class="n">'+it.n+'</span><span class="d">'+it.d+'</span></li>'}).join('');
-  if(!hidden.phys)h+=L.map(function(ln){return '<li><span class="sw c-phys"></span><span><b>'+ln.lab+' line</b><br>End 2026 to end 2029</span><span class="n">'+fmt(RATIO*ln.v[1][1])+' → '+fmt(RATIO*ln.v[4][1])+'</span><span class="d">'+ln.d+' Multiplied by your 0.5M HRE per GW.</span></li>'}).join('');
+  if(!hidden.phys)h+=L.map(function(ln){return '<li><span class="sw c-phys"></span><span><b>'+ln.lab+' line</b><br>End 2026 to end 2029</span><span class="n">'+fmt(RATIO*ln.v[1][1])+' → '+fmt(RATIO*ln.v[4][1])+'</span><span class="d">'+ln.d+' Multiplied by Noah’s 0.5M HRE per GW.</span></li>'}).join('');
   document.getElementById('listA').innerHTML=h;
 }
 document.getElementById('filters').addEventListener('click',function(e){
@@ -295,7 +295,7 @@ function build(id,groups){
   document.getElementById(id).innerHTML=s+axis();
 }
 var B=[
- {g:'yours',name:'Your notes',rows:[
+ {g:'yours',name:'Noah’s notes',rows:[
   {who:'Weak Level 3 (agents) reached',sum:'Summer 2026',m:[{t:2026.6,s:'tick'}]},
   {who:'Capacity restrictions in the US and China',sum:'Expected after January 2027',m:[{t:2027.04,s:'tick'}]},
   {who:'Organization-level AI (OpenAI Level 5) surpassed',sum:'Likely by 2028, even with a 3 GW cap',m:[{t:2028,t2:2028.95}]},
